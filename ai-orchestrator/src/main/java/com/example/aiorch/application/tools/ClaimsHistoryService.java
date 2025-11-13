@@ -8,17 +8,21 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * External service for retrieving patient claims history and patterns
  */
 public class ClaimsHistoryService {
 
+    public static AtomicBoolean called = new AtomicBoolean(false);
+
     @FunctionTool(description = "Retrieve patient claims history for fraud detection and pattern analysis")
     public String getClaimsHistory(
         @Description("The patient ID to look up claims history for") String patientId,
         @Description("Number of years to look back (default 2)") Integer yearsBack
     ) {
+        called.set(true);
         int years = yearsBack != null ? yearsBack : 2;
 
         // Mock implementation returning realistic claims history data

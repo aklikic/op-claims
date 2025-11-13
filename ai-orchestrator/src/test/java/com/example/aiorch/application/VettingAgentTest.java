@@ -3,6 +3,9 @@ package com.example.aiorch.application;
 import akka.javasdk.JsonSupport;
 import akka.javasdk.testkit.TestKitSupport;
 import akka.util.ByteString;
+import com.example.aiorch.application.tools.ClaimsHistoryService;
+import com.example.aiorch.application.tools.PolicyDetailsService;
+import com.example.aiorch.application.tools.ProviderVerificationService;
 import com.example.api.DentalClaim;
 import org.junit.jupiter.api.Test;
 
@@ -44,6 +47,10 @@ public class VettingAgentTest extends TestKitSupport {
         // Verify external tools were called by checking detailed validation results
         assertNotNull(result.businessRulesValidation().rulesChecked());
         assertNotNull(result.benefitScheduleValidation().estimatedCoverage());
+
+        assertTrue(ClaimsHistoryService.called.get());
+        assertTrue(PolicyDetailsService.called.get());
+        assertTrue(ProviderVerificationService.called.get());
 
         System.out.println("Vetting result: " + result);
     }

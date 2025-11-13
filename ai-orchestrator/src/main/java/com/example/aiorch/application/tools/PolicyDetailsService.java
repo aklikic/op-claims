@@ -8,17 +8,19 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * External service for retrieving member policy details and benefit information
  */
 public class PolicyDetailsService {
-
+    public static AtomicBoolean called = new AtomicBoolean(false);
     @FunctionTool(description = "Retrieve member policy details including benefit levels, deductibles, and coverage information")
     public String getPolicyDetails(
         @Description("The policy number to look up") String policyNumber,
         @Description("The member ID for specific member details") String memberId
     ) {
+        called.set(true);
         // Mock implementation returning realistic policy data
         PolicyDetailsResult result = switch (policyNumber) {
             case "POL-123456" -> new PolicyDetailsResult(

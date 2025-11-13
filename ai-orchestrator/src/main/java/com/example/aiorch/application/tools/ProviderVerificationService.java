@@ -7,17 +7,20 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * External service for provider verification and credential validation
  */
 public class ProviderVerificationService {
+    public static AtomicBoolean called = new AtomicBoolean(false);
 
     @FunctionTool(description = "Verify provider credentials including NPI validation, license status, and network participation")
     public String verifyProvider(
         @Description("The provider's NPI number to verify") String npi,
         @Description("The state where provider is licensed") String state
     ) {
+        called.set(true);
         // Mock implementation returning realistic verification data
         ProviderVerificationResult result = switch (npi) {
             case "1234567890" -> new ProviderVerificationResult(
