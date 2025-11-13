@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Processing Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 24px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #4a5568;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-SUBMITTED { background: #bee3f8; color: #2c5282; }
+        .status-PROCESSING { background: #feebc8; color: #7c2d12; }
+        .status-HITL_REQUIRED { background: #fed7d7; color: #742a2a; }
+        .status-HITL_SUBMITTED { background: #c6f6d5; color: #22543d; }
+        .status-COMPLETED { background: #c6f6d5; color: #22543d; }
+        .status-FAILED { background: #feb2b2; color: #742a2a; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #2d3748;
+        }
+
+        .history-item {
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .history-time {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .history-status {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .hitl-panel {
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .hitl-question {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            color: #2d3748;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #68d391;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+        }
+
+        .loading {
+            text-align: center;
+            color: #718096;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .poll-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+            margin-left: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Claim Processing Monitor</h1>
+
+            <div class="input-group">
+                <label for="claimId">Claim ID</label>
+                <input type="text" id="claimId" placeholder="Enter claim ID to monitor">
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                <button id="startMonitoring" onclick="startMonitoring()">Start Monitoring</button>
+                <button id="stopMonitoring" class="hidden" onclick="stopMonitoring()">Stop Monitoring</button>
+                <button onclick="submitSampleClaim()" style="background: #48bb78;">Submit Sample Claim</button>
+            </div>
+
+            <div id="alerts"></div>
+        </div>
+
+        <div id="statusCard" class="card hidden">
+            <h2>
+                Claim Status
+                <span id="pollIndicator" class="poll-indicator hidden"></span>
+            </h2>
+
+            <div id="statusContent">
+                <div class="info-row">
+                    <span class="info-label">Claim ID:</span>
+                    <span class="info-value" id="displayClaimId"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span id="statusBadge"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Current Stage:</span>
+                    <span class="info-value" id="currentStage">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Last Updated:</span>
+                    <span class="info-value" id="lastUpdated"></span>
+                </div>
+                <div class="info-row" id="errorRow" class="hidden">
+                    <span class="info-label">Error:</span>
+                    <span class="info-value" id="errorMessage"></span>
+                </div>
+            </div>
+
+            <div id="hitlPanel" class="hitl-panel hidden">
+                <h2 style="color: #742a2a; margin-bottom: 16px;">⚠️ Human Review Required</h2>
+                <div class="hitl-question" id="hitlQuestion"></div>
+
+                <div class="input-group">
+                    <label for="hitlFeedback">Your Feedback</label>
+                    <textarea id="hitlFeedback" placeholder="Enter your feedback or decision here..."></textarea>
+                </div>
+
+                <button onclick="submitHITLFeedback()">Submit Feedback</button>
+            </div>
+        </div>
+
+        <div id="historyCard" class="card hidden">
+            <h2>Status History</h2>
+            <div id="statusHistory"></div>
+        </div>
+    </div>
+
+    <script>
+        let pollingInterval = null;
+        let currentClaimId = null;
+
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertsDiv.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        async function submitSampleClaim() {
+            try {
+                showAlert('Submitting sample claim...', 'info');
+
+                const response = await fetch('/bpm/claims/submit-sample', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status === 'accepted') {
+                    showAlert(`Sample claim submitted! Claim ID: ${result.claimId}`, 'success');
+
+                    // Automatically populate claim ID and start monitoring
+                    document.getElementById('claimId').value = result.claimId;
+
+                    // Wait a moment for the workflow to start, then begin monitoring
+                    setTimeout(() => {
+                        startMonitoring();
+                    }, 500);
+                } else {
+                    showAlert(result.message || 'Failed to submit sample claim', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error submitting sample claim:', error);
+                showAlert(`Failed to submit sample claim: ${error.message}`, 'error');
+            }
+        }
+
+        function startMonitoring() {
+            const claimIdInput = document.getElementById('claimId');
+            const claimId = claimIdInput.value.trim();
+
+            if (!claimId) {
+                showAlert('Please enter a claim ID', 'error');
+                return;
+            }
+
+            currentClaimId = claimId;
+
+            document.getElementById('startMonitoring').classList.add('hidden');
+            document.getElementById('stopMonitoring').classList.remove('hidden');
+            document.getElementById('statusCard').classList.remove('hidden');
+            document.getElementById('historyCard').classList.remove('hidden');
+            document.getElementById('pollIndicator').classList.remove('hidden');
+            document.getElementById('displayClaimId').textContent = claimId;
+
+            claimIdInput.disabled = true;
+
+            // Fetch immediately
+            fetchClaimStatus();
+
+            // Poll every 3 seconds
+            pollingInterval = setInterval(fetchClaimStatus, 3000);
+
+            showAlert('Monitoring started', 'success');
+        }
+
+        function stopMonitoring() {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+            }
+
+            document.getElementById('startMonitoring').classList.remove('hidden');
+            document.getElementById('stopMonitoring').classList.add('hidden');
+            document.getElementById('pollIndicator').classList.add('hidden');
+            document.getElementById('claimId').disabled = false;
+
+            showAlert('Monitoring stopped', 'info');
+        }
+
+        async function fetchClaimStatus() {
+            if (!currentClaimId) return;
+
+            try {
+                const response = await fetch(`/bpm/claims/${currentClaimId}/status`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                updateStatusDisplay(data);
+
+            } catch (error) {
+                console.error('Error fetching claim status:', error);
+                showAlert(`Failed to fetch status: ${error.message}`, 'error');
+            }
+        }
+
+        function updateStatusDisplay(data) {
+            // Update status badge
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = `status-badge status-${data.status}`;
+            statusBadge.textContent = data.status.replace(/_/g, ' ');
+
+            // Update current stage
+            document.getElementById('currentStage').textContent =
+                data.currentStage || '-';
+
+            // Update last updated
+            document.getElementById('lastUpdated').textContent =
+                new Date().toLocaleString();
+
+            // Update error message if present
+            const errorRow = document.getElementById('errorRow');
+            if (data.errorMessage) {
+                errorRow.classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = data.errorMessage;
+            } else {
+                errorRow.classList.add('hidden');
+            }
+
+            // Update HITL panel
+            const hitlPanel = document.getElementById('hitlPanel');
+            if (data.activeHITLRequest) {
+                hitlPanel.classList.remove('hidden');
+                document.getElementById('hitlQuestion').textContent =
+                    data.activeHITLRequest.question;
+            } else {
+                hitlPanel.classList.add('hidden');
+                document.getElementById('hitlFeedback').value = '';
+            }
+
+            // Update history
+            updateHistory(data.statusHistory);
+        }
+
+        function updateHistory(history) {
+            const historyDiv = document.getElementById('statusHistory');
+
+            if (!history || history.length === 0) {
+                historyDiv.innerHTML = '<p class="info-value">No history available</p>';
+                return;
+            }
+
+            // Reverse to show newest first
+            const reversedHistory = [...history].reverse();
+
+            historyDiv.innerHTML = reversedHistory.map(item => `
+                <div class="history-item">
+                    <div class="history-time">${new Date(item.timestamp).toLocaleString()}</div>
+                    <div class="history-status">${item.status.replace(/_/g, ' ')}</div>
+                </div>
+            `).join('');
+        }
+
+        async function submitHITLFeedback() {
+            const feedback = document.getElementById('hitlFeedback').value.trim();
+
+            if (!feedback) {
+                showAlert('Please enter your feedback', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/bpm/claims/${currentClaimId}/hitl-feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ feedback: feedback })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status === 'accepted') {
+                    showAlert('Feedback submitted successfully', 'success');
+                    document.getElementById('hitlFeedback').value = '';
+
+                    // Fetch updated status
+                    setTimeout(fetchClaimStatus, 500);
+                } else {
+                    showAlert(result.message || 'Failed to submit feedback', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                showAlert(`Failed to submit feedback: ${error.message}`, 'error');
+            }
+        }
+
+        // Allow Enter key in claim ID input
+        document.getElementById('claimId').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startMonitoring();
+            }
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+            }
+        });
+    </script>
+</body>
+</html>

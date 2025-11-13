@@ -1,0 +1,39 @@
+# Submit a claim
+```shell
+curl -X POST http://localhost:9001/bpm/claims/123/submit \
+-H "Content-Type: application/json" \
+-d @data/sample_dental_claim.json
+```
+
+# Submit HITL feedback
+```shell
+curl -X POST http://localhost:9001/bpm/claims/123/hitl-feedback \
+-H "Content-Type: application/json" \
+-d '{"feedback": "Approved"}'
+```
+
+
+# Simulate AI Orchestrator processing
+```shell
+curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
+-H "Content-Type: application/json" \
+-d '{"state": "PROCESSING"}'
+```
+
+# Complete processing
+```shell
+curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
+-H "Content-Type: application/json" \
+-d '{"state": "COMPLETED"}'
+```
+
+# Simulate HITL request
+```shell
+curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/hitl \
+-H "Content-Type: application/json" \
+-d '{"question": "Please verify the treatment codes"}'
+```
+
+
+
+

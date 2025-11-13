@@ -14,9 +14,9 @@
 
   <name>op-claims</name>
 
-    <properties>
-        <skip.docker>true</skip.docker>
-    </properties>
+  <properties>
+      <skip.docker>true</skip.docker>
+  </properties>
 
   <dependencies>
     <!-- Your dependencies go here -->

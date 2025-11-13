@@ -148,7 +148,7 @@ end
 ```
 Vetting and Adjudication Tools would be mocked APIs that would return static data.
 
-## Scope 
+## Mocks
 For demo purposes only the [AI Orchestrator - Claim processing](#claim-processing-flow) scope will be implemented. Channel, BPM will be mocked with one service described in the following flow. <br>
 Due to not implementing  [AI Orchestrator - Claim initiation](#claim-initiation-flow) scope, `Content Service Platform` is not required.<br>
 ```mermaid
@@ -161,10 +161,10 @@ sequenceDiagram
 participant UI as UI
 participant HTTP as HTTP Endpoint
 participant ClaimBPM_W as Claim BPM Mock Workflow
-participant Vetting_T as Vetting Tools
-participant Adjudication_T as Adjudication Tools
 participant AIO_C as AI Orchestrator event consumer
 participant AIO as AI Orchestrator HTTP Endpoint
+participant Vetting_T as MCP Vetting Tools
+participant Adjudication_T as MCP Adjudication Tools
 
 UI->>HTTP: Submit verified claim form
 HTTP->>ClaimBPM_W: Start workflow per claim
