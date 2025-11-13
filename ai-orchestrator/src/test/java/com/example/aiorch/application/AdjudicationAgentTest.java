@@ -4,6 +4,9 @@ import akka.javasdk.JsonSupport;
 import akka.javasdk.testkit.TestKit;
 import akka.javasdk.testkit.TestKitSupport;
 import akka.util.ByteString;
+import com.example.aiorch.application.tools.BenefitCalculationService;
+import com.example.aiorch.application.tools.CoordinationOfBenefitsService;
+import com.example.aiorch.application.tools.PaymentHistoryService;
 import com.example.api.DentalClaim;
 import org.junit.jupiter.api.Test;
 
@@ -41,5 +44,9 @@ public class AdjudicationAgentTest extends TestKitSupport {
         assertNotNull(result.paymentCalculation());
         assertNotNull(result.benefitAnalysis());
         assertNotNull(result.deductionsAndAdjustments());
+
+        assertTrue(BenefitCalculationService.called.get());
+        assertTrue(PaymentHistoryService.called.get());
+        assertTrue(CoordinationOfBenefitsService.called.get());
     }
 }

@@ -3,6 +3,7 @@ package com.example.aiorch.application;
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
 import akka.javasdk.annotations.Component;
+import com.example.aiorch.domain.ScreeningResult;
 import com.example.api.DentalClaim;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

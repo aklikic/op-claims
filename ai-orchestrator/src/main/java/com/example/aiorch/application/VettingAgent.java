@@ -6,6 +6,7 @@ import akka.javasdk.annotations.Component;
 import com.example.aiorch.application.tools.ClaimsHistoryService;
 import com.example.aiorch.application.tools.PolicyDetailsService;
 import com.example.aiorch.application.tools.ProviderVerificationService;
+import com.example.aiorch.domain.VettingResult;
 import com.example.api.DentalClaim;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
