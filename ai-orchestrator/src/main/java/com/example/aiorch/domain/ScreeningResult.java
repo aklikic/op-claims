@@ -1,4 +1,4 @@
-package com.example.aiorch.application;
+package com.example.aiorch.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;

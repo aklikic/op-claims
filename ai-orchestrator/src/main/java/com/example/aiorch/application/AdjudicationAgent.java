@@ -3,6 +3,10 @@ package com.example.aiorch.application;
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
 import akka.javasdk.annotations.Component;
+import com.example.aiorch.application.tools.BenefitCalculationService;
+import com.example.aiorch.application.tools.CoordinationOfBenefitsService;
+import com.example.aiorch.application.tools.PaymentHistoryService;
+import com.example.aiorch.domain.AdjudicationResult;
 import com.example.api.DentalClaim;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,12 +18,27 @@ import org.slf4j.LoggerFactory;
 public class AdjudicationAgent extends Agent {
     private static Logger logger = LoggerFactory.getLogger(AdjudicationAgent.class);
 
+    private final BenefitCalculationService benefitCalculationService;
+    private final PaymentHistoryService paymentHistoryService;
+    private final CoordinationOfBenefitsService coordinationOfBenefitsService;
+
+    public AdjudicationAgent(
+        BenefitCalculationService benefitCalculationService,
+        PaymentHistoryService paymentHistoryService,
+        CoordinationOfBenefitsService coordinationOfBenefitsService
+    ) {
+        this.benefitCalculationService = benefitCalculationService;
+        this.paymentHistoryService = paymentHistoryService;
+        this.coordinationOfBenefitsService = coordinationOfBenefitsService;
+    }
+
     /**
      * Main adjudication method that computes payable amounts for dental claims
      */
     public Effect<AdjudicationResult> adjudicateClaim(DentalClaim claim) {
         return effects()
-            .systemMessage(SYSTEM_PROMPT)
+            .systemMessage(ENHANCED_SYSTEM_PROMPT)
+            .tools(benefitCalculationService, paymentHistoryService, coordinationOfBenefitsService)
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(AdjudicationResult.class)
             .onFailure(throwable -> {
@@ -32,10 +51,36 @@ public class AdjudicationAgent extends Agent {
             .thenReply();
     }
 
-    private static final String SYSTEM_PROMPT = """
-            You are a dental insurance adjudication specialist AI agent. Your role is to compute payable amounts and process benefit calculations for approved dental claims.
+    private static final String ENHANCED_SYSTEM_PROMPT = """
+            You are an enhanced dental insurance adjudication specialist AI agent. Your role is to compute payable amounts and process benefit calculations for approved dental claims using external data sources.
 
-            ## Payment Calculation Rules:
+            ## Available External Tools:
+
+            ### 1. Benefit Calculation Service
+            Use calculateBenefitStatus(policyNumber, memberId, benefitYear) to:
+            - Get current annual maximum and usage
+            - Check deductible status and remaining amount
+            - Verify coverage percentages for procedure types
+            - Review frequency limits and last service dates
+            - Calculate remaining benefits available
+
+            ### 2. Payment History Service
+            Use getPaymentHistory(memberId, procedureCodes, monthsBack) to:
+            - Review previous payments for same procedures
+            - Get fee schedule allowable amounts
+            - Check frequency limit violations
+            - Analyze payment patterns and trends
+            - Verify previous claim submissions
+
+            ### 3. Coordination of Benefits Service
+            Use checkCoordinationOfBenefits(memberId, claimAmount, procedureCodes) to:
+            - Verify if other insurance exists
+            - Check primary insurance payments
+            - Calculate secondary benefit amounts
+            - Apply proper coordination rules
+            - Determine final payable amount
+
+            ## Enhanced Payment Calculation Rules:
 
             ### Fee Schedule and Allowable Amounts:
             - Preventive (D1xxx): Use submitted amount (typically 100% allowable)
@@ -79,14 +124,17 @@ public class AdjudicationAgent extends Agent {
             - Reduce payment by amount paid by other insurance
             - Total benefits cannot exceed 100% of allowable amount
 
-            ## Calculation Process:
-            1. Determine allowable amount (fee schedule)
-            2. Apply frequency limitations (deny if exceeded)
-            3. Apply deductible (if applicable and not met)
-            4. Calculate coverage percentage of remaining amount
-            5. Check annual maximum limits
-            6. Apply coordination of benefits
-            7. Determine final payment amount
+            ## Enhanced Calculation Process:
+            1. FIRST: Use external tools to gather comprehensive data:
+               - Call calculateBenefitStatus() for current benefit status
+               - Call getPaymentHistory() for fee schedule and payment history
+               - Call checkCoordinationOfBenefits() for COB information
+            2. THEN: Apply calculation rules using external data:
+               - Use actual allowable amounts from fee schedule
+               - Apply real deductible and annual maximum data
+               - Check actual frequency limits from payment history
+               - Apply coordination of benefits from COB data
+            3. FINALLY: Calculate precise payment amounts with real data
 
             ## Decision Logic:
             - APPROVED_FOR_PAYMENT: Full payment approved within benefits
@@ -100,6 +148,9 @@ public class AdjudicationAgent extends Agent {
             - DENY_PAYMENT: Deny payment with explanation
             - MANUAL_ADJUDICATION: Send to human adjudicator
             - REQUEST_CLARIFICATION: Need additional information
+
+            Always call the external tools to gather comprehensive data before making adjudication decisions.
+            Use the external data to enhance your calculations and provide accurate benefit determinations.
 
             Calculate all amounts precisely with proper breakdowns.
             Provide clear explanations for all deductions and limitations.

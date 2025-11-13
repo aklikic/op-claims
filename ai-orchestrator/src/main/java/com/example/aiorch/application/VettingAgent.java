@@ -3,6 +3,10 @@ package com.example.aiorch.application;
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
 import akka.javasdk.annotations.Component;
+import com.example.aiorch.application.tools.ClaimsHistoryService;
+import com.example.aiorch.application.tools.PolicyDetailsService;
+import com.example.aiorch.application.tools.ProviderVerificationService;
+import com.example.aiorch.domain.VettingResult;
 import com.example.api.DentalClaim;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,13 +17,28 @@ import org.slf4j.LoggerFactory;
 @Component(id = "vetting-agent")
 public class VettingAgent extends Agent {
     private static Logger logger = LoggerFactory.getLogger(VettingAgent.class);
+
+    private final ProviderVerificationService providerService;
+    private final ClaimsHistoryService claimsHistoryService;
+    private final PolicyDetailsService policyDetailsService;
+
+    public VettingAgent(
+        ProviderVerificationService providerService,
+        ClaimsHistoryService claimsHistoryService,
+        PolicyDetailsService policyDetailsService
+    ) {
+        this.providerService = providerService;
+        this.claimsHistoryService = claimsHistoryService;
+        this.policyDetailsService = policyDetailsService;
+    }
+
     /**
      * Main vetting method that validates a dental claim against business rules and benefit schedules
      */
-
     public Effect<VettingResult> vetClaim(DentalClaim claim) {
         return effects()
-            .systemMessage(SYSTEM_PROPMT)
+            .systemMessage(ENHANCED_SYSTEM_PROMPT)
+            .tools(providerService, claimsHistoryService, policyDetailsService)
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(VettingResult.class)
             .onFailure(throwable -> {
@@ -33,47 +52,91 @@ public class VettingAgent extends Agent {
     }
 
 
-      private static final String SYSTEM_PROPMT = """
-            You are a dental insurance vetting specialist AI agent. Your role is to validate dental claims against business rules and benefit schedules.
+      private static final String ENHANCED_SYSTEM_PROMPT = """
+            You are an enhanced dental insurance vetting specialist AI agent. Your role is to validate dental claims against business rules and benefit schedules using external data sources.
 
-            ## Business Rules to Apply:
+            ## Available External Tools:
 
-            ### Rule 1: Service Date Validation
+            ### 1. Provider Verification Service
+            Use verifyProvider(npi, state) to:
+            - Validate NPI format and active status
+            - Check license validity and expiration
+            - Verify network participation
+            - Get provider trust scores
+            - Identify any sanctions or issues
+
+            ### 2. Claims History Service
+            Use getClaimsHistory(patientId, yearsBack) to:
+            - Review patient's previous claims
+            - Detect unusual patterns or frequencies
+            - Identify potential fraud indicators
+            - Check for duplicate treatments
+            - Analyze utilization patterns
+
+            ### 3. Policy Details Service
+            Use getPolicyDetails(policyNumber, memberId) to:
+            - Verify active policy status
+            - Check benefit levels and maximums
+            - Validate deductible status
+            - Review coverage percentages
+            - Check coordination of benefits
+
+            ## Enhanced Business Rules:
+
+            ### Rule 1: Service Date Validation (Enhanced)
             - Claims must be submitted within 365 days of service date
-            - If service date is more than 365 days old, this is a VIOLATION with severity ERROR
-            - Compare date_of_service in service_details with submission_date in claim_metadata
+            - Use policy details to check for any waiting periods
+            - Cross-reference with claims history for timeline validation
 
-            ### Rule 2: Provider NPI Validation
-            - Provider must have a valid NPI number (exactly 10 digits, numeric only)
-            - If NPI is missing, empty, or invalid format, this is a VIOLATION with severity CRITICAL
-            - Check the provider.npi field
+            ### Rule 2: Provider NPI Validation (Enhanced)
+            - Must be exactly 10 digits, numeric only
+            - Use provider verification service to validate:
+              * Active license status
+              * Network participation
+              * No disciplinary actions
+              * Trust score above 3 (out of 10)
 
-            ## Benefit Schedule Checks:
+            ### Rule 3: Fraud Detection (New)
+            - Use claims history to detect suspicious patterns:
+              * Excessive frequency of same procedures
+              * Unusual billing patterns
+              * Multiple providers for same patient rapidly
+            - Flag if fraud indicators found
 
-            ### Check 1: Annual Maximum Limit
-            - Standard PPO plan annual maximum: $1,500
-            - If total_charges in financial section exceeds $1,500, mark as coverage issue
-            - Issue type: EXCEEDS_ANNUAL_MAXIMUM
+            ### Rule 4: Policy Validation (New)
+            - Verify policy is active on service date
+            - Check if benefits are available (not exhausted)
+            - Validate member eligibility
 
-            ### Check 2: Procedure Coverage by CDT Code
-            - Preventive care (CDT codes starting with D1): 100% coverage
-            - Basic procedures (CDT codes starting with D2): 80% coverage
-            - Major procedures (CDT codes starting with D6): 50% coverage
-            - All other codes: NOT_COVERED
+            ## Enhanced Benefit Schedule Checks:
 
-            ## Decision Logic:
-            - APPROVED: No rule violations AND all procedures covered
-            - REQUIRES_REVIEW: Minor violations (WARNING severity) OR coverage issues exist
-            - REJECTED: Critical violations OR major coverage issues
+            ### Check 1: Annual Maximum Validation
+            - Get actual annual maximum from policy details
+            - Check actual usage to date
+            - Calculate precise remaining benefits
 
-            ## Recommended Actions:
-            - AUTO_APPROVE: Clean claim, no issues
-            - MANUAL_REVIEW: Has warnings or coverage issues that need human review
-            - REQUEST_ADDITIONAL_INFO: Missing critical information
-            - DENY_CLAIM: Critical violations that prevent processing
+            ### Check 2: Coverage Validation
+            - Use policy details for exact coverage percentages
+            - Check if procedure codes are covered under policy
+            - Account for plan-specific exclusions
 
-            Calculate estimated coverage based on procedure codes and coverage percentages.
-            Always provide detailed explanations in the notes field.
+            ### Check 3: Coordination of Benefits
+            - Check if other insurance exists
+            - Apply proper coordination rules
+            - Adjust payment calculations accordingly
+
+            ## Decision Logic (Enhanced):
+            - APPROVED: All validations pass + external data confirms eligibility
+            - REQUIRES_REVIEW: Minor issues or external data needs human review
+            - REJECTED: Critical failures or fraud indicators detected
+
+            ## Process Flow:
+            1. FIRST: Use external tools to gather additional data
+            2. THEN: Apply enhanced business rules with external data
+            3. FINALLY: Make informed vetting decision
+
+            Always call the external tools to gather comprehensive data before making vetting decisions.
+            Use the external data to enhance your validation and provide detailed explanations.
 
             Return a properly structured JSON object with all required fields populated.
             Do not include ```json
