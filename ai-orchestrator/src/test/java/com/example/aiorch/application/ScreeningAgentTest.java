@@ -13,7 +13,7 @@ import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class VettingAgentComponentClientTest extends TestKitSupport {
+public class ScreeningAgentTest extends TestKitSupport {
 
     @Override
     protected TestKit.Settings testKitSettings() {
@@ -21,7 +21,7 @@ public class VettingAgentComponentClientTest extends TestKitSupport {
     }
 
     @Test
-    public void shouldReturnResultUsingComponentClient() throws IOException {
+    public void shouldReturnScreeningResultUsingComponentClient() throws IOException {
         // Load claim from sample file using JsonSupport with ByteString
         var claimBytes = Files.readAllBytes(Paths.get("../data/sample_dental_claim.json"));
         var claim = JsonSupport.decodeJson(DentalClaim.class, ByteString.fromArray(claimBytes));
@@ -29,13 +29,16 @@ public class VettingAgentComponentClientTest extends TestKitSupport {
         // Call using ComponentClient without mocking
         var result = componentClient
             .forAgent()
-            .inSession("test-session")
-            .method(VettingAgent::vetClaim)
+            .inSession("screening-session")
+            .method(ScreeningAgent::screenClaim)
             .invoke(claim);
 
+        // Simply assert that a result is returned
         assertNotNull(result);
         assertNotNull(result.claimNumber());
-        assertNotNull(result.overallStatus());
+        assertNotNull(result.screeningStatus());
         assertNotNull(result.recommendedAction());
+        assertNotNull(result.claimTypeValidation());
+        assertNotNull(result.completenessValidation());
     }
 }
