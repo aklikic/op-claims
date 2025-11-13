@@ -28,19 +28,19 @@ rect rgb(240, 248, 255)
     BPM->>CSP: Store documents
     BPM->>+AIO: Submit a claim form
     AIO->>AIO: validating claim type and completeness
+    AIO-->>BPM: HITL/status
+    BPM-->>Channel: HITL/status
     AIO->>AIO: checking against rules and benefit schedules
+    AIO-->>BPM: HITL/status
+    BPM-->>Channel: HITL/status
     AIO->>AIO: computing payable amounts
-    AIO->>AIO: identifying cases requiring human review
-    AIO-->>BPM: status: completed, pending, HITL
-    BPM-->>-Channel: HITL / claim processing status
-end
-
-rect rgb(240, 248, 255)
-    Note over Channel, AIO: Claim HITL loop
+    AIO-->>BPM: HITL/status
+    BPM-->>-Channel: HITL / status
     Channel->>BPM: HITL feedback
     BPM->>AIO: HITL feedback
-    AIO->>-AIO: HITL evaluation and execution
+    AIO->>-AIO: HITL feedback evaluation and execution
 end
+
 ```
 ## AI Orchestrator
 AI Orchestrator scope consist of:
@@ -161,6 +161,8 @@ sequenceDiagram
 participant UI as UI
 participant HTTP as HTTP Endpoint
 participant ClaimBPM_W as Claim BPM Mock Workflow
+participant Vetting_T as Vetting Tools
+participant Adjudication_T as Adjudication Tools
 participant AIO_C as AI Orchestrator event consumer
 participant AIO as AI Orchestrator HTTP Endpoint
 
@@ -169,8 +171,18 @@ HTTP->>ClaimBPM_W: Start workflow per claim
 HTTP->>UI: Accepted (Processing)
 
 ClaimBPM_W->>AIO: Process claim form
-AIO->>ClaimBPM_W: Accepted
-AIO_C-->>ClaimBPM_W: Consume AI Orchestrator events and update HITL/status 
+AIO->>ClaimBPM_W: claim accepted
+
+AIO->>Vetting_T: get claims history, policy details, <br> fee schedule, pre-authorisations,...
+AIO->>Adjudication_T: get fee schedule, benefit packages, deductibles,...
+
+AIO_C-->>ClaimBPM_W: Consume AI Orchestrator events and update HITL/status
+
+
+
+ClaimBPM_W->>AIO: HITL feedback
+AIO->>ClaimBPM_W: HITL feedback accepted
+
 
 UI->>HTTP: Query HITL/status
 HTTP->>ClaimBPM_W: Get state
