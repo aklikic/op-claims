@@ -65,10 +65,11 @@ Channel->>HTTP: Initiate claim [claim info + claim document(s)]
 HTTP->>+ClaimInit_W: Start workflow per claim
 
 ClaimInit_W->>CSP: Download document
-ClaimInit_W->>+DataExtr_A: Document (per doc)
-DataExtr_A->>-ClaimInit_W: Extracted data
+ClaimInit_W->>OCR: Extract text (for all docs)
+ClaimInit_W->>+DataExtr_A: Claim info + Extracted text from all docs
+DataExtr_A->>-ClaimInit_W: Pre-filled claim form
 
-ClaimInit_W->>+Verify_A: Claim form + extracted data
+ClaimInit_W->>+Verify_A: claim form
 Verify_A->>-ClaimInit_W: Verification result
 
 ClaimInit_W-->>-Channel: [Verification result, Claim form]
@@ -85,6 +86,7 @@ sequenceDiagram
 participant BPM as BPM
 participant HTTP as HTTP Endpoint
 participant ClaimProc_W as Claim Processing Workflow
+participant ClaimProc_P as Claim Processing Producer
 participant Orch_A as Orchestrator Agent 
 participant Screening_A as Screening Agent
 participant Vetting_A as Vetting Agent
@@ -103,9 +105,11 @@ rect rgb(240, 248, 255)
     ClaimProc_W->>Orch_A: Evaluate screening result
     Orch_A->>ClaimProc_W: HITL or proceed
     ClaimProc_W->>ClaimProc_W: if HITL pause
+    ClaimProc_W-->>ClaimProc_P: HITL/status
+    ClaimProc_P-->>BPM: HITL/status
 end
 rect rgb(240, 248, 255)
-    Note over ClaimProc_W, Vetting_T: Screening Execution and Evaluation Loop
+    Note over ClaimProc_W, Vetting_T: Vetting Execution and Evaluation Loop
     ClaimProc_W->>Vetting_A: checking against rules and benefit schedules
     Vetting_A->>Vetting_T: get claims history, policy details, <br> fee schedule, pre-authorisations,...
     Vetting_A->>ClaimProc_W: Vetting result
@@ -113,6 +117,9 @@ rect rgb(240, 248, 255)
     ClaimProc_W->>Orch_A: Evaluate vetting result
     Orch_A->>ClaimProc_W: HITL or proceed
     ClaimProc_W->>ClaimProc_W: if HITL pause
+
+    ClaimProc_W-->>ClaimProc_P: HITL/status
+    ClaimProc_P-->>BPM: HITL/status
 end
 rect rgb(240, 248, 255)
     Note over ClaimProc_W, Adjudication_T: Adjudication Execution and Evaluation Loop
@@ -123,25 +130,27 @@ rect rgb(240, 248, 255)
     ClaimProc_W->>Orch_A: Evaluate compute result
     Orch_A->>ClaimProc_W: HITL or create Claim processing result
     ClaimProc_W->>ClaimProc_W: if HITL pause else end
+
+    ClaimProc_W-->>ClaimProc_P: HITL/status
+    ClaimProc_P-->>BPM: HITL/status
 end
 
 rect rgb(240, 248, 255)
     Note over Orch_A, BPM: HITL Loop
-    ClaimProc_W-->>BPM: HITL
+    ClaimProc_W-->>ClaimProc_P: HITL/status
+    ClaimProc_P-->>BPM: HITL/status
     BPM->>HTTP: HITL feedback
     HTTP->>ClaimProc_W: HITL feedback (resume)
     ClaimProc_W->>Orch_A: Evaluate HITL feedback
     Orch_A->>ClaimProc_W: Next step (Screening|Vetting|Adjudication)
 end
 
-ClaimProc_W-->>-BPM: Claim processing result
 ```
 Vetting and Adjudication Tools would be mocked APIs that would return static data.
 
-## Scope options
-These scope options define different levels of [AI Orchestrator](#ai-orchestrator) scope and required MVP mocks for Channel, BPM and Content Service Platform. 
-### Option 1
-This option includes full [AI Orchestrator](#ai-orchestrator) scope.
+## Scope 
+For demo purposes only the [AI Orchestrator - Claim processing](#claim-processing-flow) scope will be implemented. Channel, BPM will be mocked with one service described in the following flow. <br>
+Due to not implementing  [AI Orchestrator - Claim initiation](#claim-initiation-flow) scope, `Content Service Platform` is not required.<br>
 ```mermaid
 ---
 config:
@@ -151,44 +160,18 @@ config:
 sequenceDiagram
 participant UI as UI
 participant HTTP as HTTP Endpoint
-participant S3 as CSP (S3 storage)
 participant ClaimBPM_W as Claim BPM Mock Workflow
-participant AIO as AI Orchestrator
+participant AIO_C as AI Orchestrator event consumer
+participant AIO as AI Orchestrator HTTP Endpoint
 
-UI->>HTTP: Submit claim info + document(s) [S3 links]
+UI->>HTTP: Submit verified claim form
 HTTP->>ClaimBPM_W: Start workflow per claim
 HTTP->>UI: Accepted (Processing)
 
-ClaimBPM_W->>ClaimBPM_W: Download docs from provided links
-ClaimBPM_W->>AIO: Initiate claim [Claim info + document(s)]
-AIO->>ClaimBPM_W: [Verification result, Claim form]
-
 ClaimBPM_W->>AIO: Process claim form
-AIO->>ClaimBPM_W: Claim processing result
+AIO->>ClaimBPM_W: Accepted
+AIO_C-->>ClaimBPM_W: Consume AI Orchestrator events and update HITL/status 
 
-UI->>HTTP: Query status
+UI->>HTTP: Query HITL/status
 HTTP->>ClaimBPM_W: Get state
-```
-In the mock implementation document will already be uploaded to an S3 like storage so only links will need to be provided.<br>
-UI will implement pull mechanism for querying claim status and Claim BPM Mock Workflow and AI Orchestrator communication will implement push (event driven) mechanism.
-
-### Option 2
-This option includes only `Claim processing` from [AI Orchestrator](#ai-orchestrator) scope.
-```mermaid
----
-config:
-  theme: redux-color
-  look: handDrawn
----
-sequenceDiagram
-participant UI as UI
-participant HTTP as HTTP Endpoint
-participant AIO as AI Orchestrator
-
-UI->>HTTP: Submit verified claim form 
-HTTP->>AIO: Process claim form
-HTTP->>UI: Accepted (Processing)
-
-UI->>HTTP: Query status
-HTTP->>AIO: Get state
 ```
