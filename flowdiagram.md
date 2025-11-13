@@ -178,12 +178,12 @@ AIO->>Adjudication_T: get fee schedule, benefit packages, deductibles,...
 
 AIO_C-->>ClaimBPM_W: Consume AI Orchestrator events and update HITL/status
 
+UI->>HTTP: Query HITL/status
+HTTP->>ClaimBPM_W: Get HITL/status
 
-
+UI->>HTTP: HITL feedback
+HTTP->>ClaimBPM_W: HITL feedback
 ClaimBPM_W->>AIO: HITL feedback
 AIO->>ClaimBPM_W: HITL feedback accepted
 
-
-UI->>HTTP: Query HITL/status
-HTTP->>ClaimBPM_W: Get state
 ```
