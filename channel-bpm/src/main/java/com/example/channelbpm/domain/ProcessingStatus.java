@@ -5,7 +5,7 @@ package com.example.channelbpm.domain;
  */
 public enum ProcessingStatus {
   /**
-   * Initial state - claim submitted but not yet sent to AI Orchestrator
+   * Initial status - claim submitted but not yet sent to AI Orchestrator
    */
   SUBMITTED,
 

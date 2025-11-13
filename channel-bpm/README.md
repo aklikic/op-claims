@@ -17,14 +17,14 @@ curl -X POST http://localhost:9001/bpm/claims/123/hitl-feedback \
 ```shell
 curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 -H "Content-Type: application/json" \
--d '{"state": "PROCESSING"}'
+-d '{"status": "PROCESSING"}'
 ```
 
 # Complete processing
 ```shell
 curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 -H "Content-Type: application/json" \
--d '{"state": "COMPLETED"}'
+-d '{"status": "COMPLETED"}'
 ```
 
 # Simulate HITL request

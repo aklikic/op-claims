@@ -22,10 +22,7 @@ public class AIOrchestratorConsumer extends Consumer {
   public Effect onEvent(ClaimProcessingEvent event) {
     return switch (event) {
       case ClaimProcessingEvent.ClaimProcessingStateUpdated updated -> {
-        var newStatus = switch (updated.newState()) {
-          case PROCESSING -> ProcessingStatus.PROCESSING;
-          case COMPLETED -> ProcessingStatus.COMPLETED;
-        };
+        var newStatus = ProcessingStatus.valueOf(updated.newStatus());
 
         componentClient.forWorkflow(updated.claimId())
           .method(ClaimBPMWorkflow::notifyStatusUpdate)

@@ -4,7 +4,6 @@ import akka.javasdk.annotations.Acl;
 import akka.javasdk.annotations.http.HttpEndpoint;
 import akka.javasdk.annotations.http.Post;
 import akka.javasdk.client.ComponentClient;
-import com.example.api.ProcessingState;
 import com.example.channelbpm.application.ClaimBPMWorkflow;
 import com.example.channelbpm.domain.ProcessingStatus;
 import org.slf4j.Logger;
@@ -32,14 +31,11 @@ public class AIOrchestratorMockEndpoint {
    */
   @Post("/claims/{claimId}/status")
   public StatusUpdateResponse updateStatus(String claimId, StatusUpdateRequest request) {
-    logger.info("Mock AI Orchestrator: Updating status for claim {} to {}", claimId, request.state());
+    logger.info("Mock AI Orchestrator: Updating status for claim {} to {}", claimId, request.status());
 
     try {
       // Convert ProcessingState to ProcessingStatus (like the consumer does)
-      var status = switch (request.state()) {
-        case PROCESSING -> ProcessingStatus.PROCESSING;
-        case COMPLETED -> ProcessingStatus.COMPLETED;
-      };
+      var status = ProcessingStatus.valueOf(request.status);
 
       // Call the workflow method (like the consumer does)
       componentClient
@@ -49,7 +45,7 @@ public class AIOrchestratorMockEndpoint {
 
       return new StatusUpdateResponse(
         "success",
-        "Status updated to " + request.state()
+        "Status updated to " + request.status()
       );
     } catch (Exception e) {
       logger.error("Failed to update status for claim {}", claimId, e);
@@ -93,7 +89,7 @@ public class AIOrchestratorMockEndpoint {
    * Request record for status updates
    */
   public record StatusUpdateRequest(
-    ProcessingState state
+    String status
   ) {
   }
 
