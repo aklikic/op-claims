@@ -1,7 +1,6 @@
 package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
-import akka.javasdk.testkit.TestKit;
 import akka.javasdk.testkit.TestKitSupport;
 import akka.util.ByteString;
 import com.example.api.DentalClaim;
@@ -9,33 +8,43 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Test for VettingAgent with external tools integration through dependency injection
+ */
 public class VettingAgentTest extends TestKitSupport {
 
-    @Override
-    protected TestKit.Settings testKitSettings() {
-        return TestKit.Settings.DEFAULT;
-    }
-
     @Test
-    public void shouldReturnResultUsingComponentClient() throws IOException {
-        // Load claim from sample file using JsonSupport with ByteString
-        var claimBytes = Files.readAllBytes(Paths.get("../data/sample_dental_claim.json"));
-        var claim = JsonSupport.decodeJson(DentalClaim.class, ByteString.fromArray(claimBytes));
+    public void testVettingAgentWithExternalTools() throws IOException {
+        // Load sample claim
+        byte[] claimBytes = Files.readAllBytes(Path.of("../data/sample_dental_claim.json"));
+        ByteString claimByteString = ByteString.fromArray(claimBytes);
+        DentalClaim claim = JsonSupport.decodeJson(DentalClaim.class, claimByteString);
 
-        // Call using ComponentClient without mocking
+        String sessionId = UUID.randomUUID().toString();
+
+        // Call VettingAgent with external tools
         var result = componentClient
-            .forAgent()
-            .inSession("test-session")
-            .method(VettingAgent::vetClaim)
-            .invoke(claim);
+                .forAgent()
+                .inSession(sessionId)
+                .method(VettingAgent::vetClaim)
+                .invoke(claim);
 
+        // Verify result is returned and has basic structure
         assertNotNull(result);
         assertNotNull(result.claimNumber());
         assertNotNull(result.overallStatus());
-        assertNotNull(result.recommendedAction());
+        assertNotNull(result.businessRulesValidation());
+        assertNotNull(result.benefitScheduleValidation());
+
+        // Verify external tools were called by checking detailed validation results
+        assertNotNull(result.businessRulesValidation().rulesChecked());
+        assertNotNull(result.benefitScheduleValidation().estimatedCoverage());
+
+        System.out.println("Vetting result: " + result);
     }
 }
