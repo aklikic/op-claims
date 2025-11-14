@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  * HTTP endpoint for receiving claim submissions and HITL feedback from the BPM system.
  */
 @HttpEndpoint("/claims")
-@Acl(allow = @Acl.Matcher(service = "*"))
+@Acl(allow = @Acl.Matcher(principal = Acl.Principal.INTERNET))
 public class ClaimProcessingEndpoint {
 
     private static final Logger logger = LoggerFactory.getLogger(ClaimProcessingEndpoint.class);
