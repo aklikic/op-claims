@@ -5,22 +5,74 @@ import akka.javasdk.http.HttpClientProvider;
 import com.example.api.DentalClaim;
 import com.example.channelbpm.application.AiOrchestratorClient;
 import com.example.channelbpm.domain.HITLFeedback;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HttpAiOrchestratorClient implements AiOrchestratorClient {
 
+  private static final Logger logger = LoggerFactory.getLogger(HttpAiOrchestratorClient.class);
+  private static final String AI_ORCHESTRATOR_BASE_URL = "http://localhost:9000";
+
   private final HttpClient httpClient;
 
-  public HttpAiOrchestratorClient(HttpClientProvider httpClient) {
-    this.httpClient = httpClient.httpClientFor("http://api.open-notify.org");
+  public HttpAiOrchestratorClient(HttpClientProvider httpClientProvider) {
+    this.httpClient = httpClientProvider.httpClientFor(AI_ORCHESTRATOR_BASE_URL);
   }
 
   @Override
   public void submitClaim(String claimId, DentalClaim dentalClaim) {
-    //TODO
+    logger.info("Submitting claim {} to AI Orchestrator at {}", claimId, AI_ORCHESTRATOR_BASE_URL);
+
+    try {
+      var response = httpClient
+        .POST("/claims/" + claimId + "/submit")
+        .withRequestBody(dentalClaim)
+        .invoke();
+
+      if (response.status().isSuccess()) {
+        logger.info("Claim {} successfully submitted to AI Orchestrator", claimId);
+      } else {
+        logger.error("AI Orchestrator rejected claim {}: HTTP {} - {}",
+          claimId, response.status().intValue(), response.body().toString());
+      }
+
+    } catch (Exception e) {
+      logger.error("Exception while submitting claim {} to AI Orchestrator", claimId, e);
+    }
   }
 
   @Override
   public void submitFeedback(HITLFeedback feedback) {
-    //TODO
+    logger.info("Submitting HITL feedback for claim {} to AI Orchestrator", feedback.claimId());
+
+    try {
+      var request = new HITLFeedbackRequest(feedback.claimId(), feedback.feedback());
+
+      var response = httpClient
+        .POST("/claims/" + feedback.claimId() + "/hitl-feedback")
+        .withRequestBody(request)
+        .invoke();
+
+      if (response.status().isSuccess()) {
+        logger.info("HITL feedback for claim {} successfully submitted to AI Orchestrator",
+          feedback.claimId());
+      } else {
+        logger.error("AI Orchestrator rejected HITL feedback for claim {}: HTTP {} - {}",
+          feedback.claimId(), response.status().intValue(), response.body().toString());
+      }
+
+    } catch (Exception e) {
+      logger.error("Exception while submitting HITL feedback for claim {} to AI Orchestrator",
+        feedback.claimId(), e);
+    }
+  }
+
+  /**
+   * Request record for HITL feedback
+   */
+  private record HITLFeedbackRequest(
+    String claimId,
+    String feedback
+  ) {
   }
 }
