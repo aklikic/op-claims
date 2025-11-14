@@ -2,6 +2,7 @@
 ```shell
 curl -X POST http://localhost:9001/bpm/claims/123/submit \
 -H "Content-Type: application/json" \
+-H "akka-debug-id: 7" \
 -d @data/sample_dental_claim.json
 ```
 
@@ -9,6 +10,7 @@ curl -X POST http://localhost:9001/bpm/claims/123/submit \
 ```shell
 curl -X POST http://localhost:9001/bpm/claims/123/hitl-feedback \
 -H "Content-Type: application/json" \
+-H "akka-debug-id: 7" \
 -d '{"feedback": "Approved"}'
 ```
 
@@ -17,6 +19,7 @@ curl -X POST http://localhost:9001/bpm/claims/123/hitl-feedback \
 ```shell
 curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 -H "Content-Type: application/json" \
+-H "akka-debug-id: 7" \
 -d '{"status": "PROCESSING"}'
 ```
 
@@ -24,6 +27,7 @@ curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 ```shell
 curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 -H "Content-Type: application/json" \
+-H "akka-debug-id: 7" \
 -d '{"status": "COMPLETED"}'
 ```
 
@@ -31,6 +35,7 @@ curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/status \
 ```shell
 curl -X POST http://localhost:9001/ai-orchestrator/mock/claims/123/hitl \
 -H "Content-Type: application/json" \
+-H "akka-debug-id: 7" \
 -d '{"question": "Please verify the treatment codes"}'
 ```
 

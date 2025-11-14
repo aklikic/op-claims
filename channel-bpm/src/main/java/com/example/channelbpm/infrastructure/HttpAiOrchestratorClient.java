@@ -31,8 +31,8 @@ public class HttpAiOrchestratorClient implements AiOrchestratorClient {
       if (response.status().isSuccess()) {
         logger.info("Claim {} successfully submitted to AI Orchestrator", claimId);
       } else {
-        logger.error("AI Orchestrator rejected claim {}: HTTP {} - {}",
-          claimId, response.status().intValue(), response.body().toString());
+        logger.error("AI Orchestrator rejected claim {}: HTTP {}",
+          claimId, response.status().intValue());
       }
 
     } catch (Exception e) {
@@ -56,8 +56,8 @@ public class HttpAiOrchestratorClient implements AiOrchestratorClient {
         logger.info("HITL feedback for claim {} successfully submitted to AI Orchestrator",
           feedback.claimId());
       } else {
-        logger.error("AI Orchestrator rejected HITL feedback for claim {}: HTTP {} - {}",
-          feedback.claimId(), response.status().intValue(), response.body().toString());
+        logger.error("AI Orchestrator rejected HITL feedback for claim {}: HTTP {}",
+          feedback.claimId(), response.status().intValue());
       }
 
     } catch (Exception e) {
