@@ -84,14 +84,14 @@ public record ClaimBPMState(
     return new ClaimBPMState(
       claimId,
       claimForm,
-      ProcessingStatus.HITL_REQUIRED,
+      status,
       submittedAt,
       ZonedDateTime.now(),
       currentStage,
       statusHistory,
       Optional.of(request),
       errorMessage
-    );
+    ).withStatus(ProcessingStatus.HITL_REQUIRED);
   }
 
   /**
