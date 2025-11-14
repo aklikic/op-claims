@@ -2,6 +2,7 @@ package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
+import akka.javasdk.annotations.AgentRole;
 import akka.javasdk.annotations.Component;
 import com.example.aiorch.application.tools.BenefitCalculationService;
 import com.example.aiorch.application.tools.CoordinationOfBenefitsService;
@@ -14,7 +15,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Adjudication Agent responsible for computing payable amounts and benefit calculations
  */
-@Component(id = "adjudication-agent")
+@Component(
+    id = "adjudication-agent",
+    name = "Adjudication Agent",
+    description = "Agent that computes payable amounts and benefit calculations using external data sources for benefit calculation, payment history analysis, and coordination of benefits"
+)
+@AgentRole("worker")
 public class AdjudicationAgent extends Agent {
     private static Logger logger = LoggerFactory.getLogger(AdjudicationAgent.class);
 
