@@ -2,6 +2,7 @@ package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
+import akka.javasdk.annotations.AgentRole;
 import akka.javasdk.annotations.Component;
 import com.example.aiorch.domain.ScreeningResult;
 import com.example.api.DentalClaim;
@@ -11,7 +12,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Screening Agent responsible for validating claim type and completeness
  */
-@Component(id = "screening-agent")
+@Component(
+    id = "screening-agent",
+    name = "Screening Agent",
+    description = "Agent that validates dental claim type and completeness, ensuring all required fields are present and the claim format is correct"
+)
+@AgentRole("worker")
 public class ScreeningAgent extends Agent {
     private static Logger logger = LoggerFactory.getLogger(ScreeningAgent.class);
 

@@ -6,23 +6,23 @@ import akka.javasdk.annotations.Setup;
 import akka.javasdk.http.HttpClientProvider;
 import com.example.channelbpm.application.AiOrchestratorClient;
 import com.example.channelbpm.infrastructure.HttpAiOrchestratorClient;
+import com.example.channelbpm.infrastructure.MockedAiOrchestratorClient;
 
 @Setup
 public class Bootstrap implements ServiceSetup {
+ private final AiOrchestratorClient aiOrchestratorClient;
 
-  private final HttpClientProvider httpClientProvider;
+    public Bootstrap(HttpClientProvider httpClientProvider) {
+        this.aiOrchestratorClient = new HttpAiOrchestratorClient(httpClientProvider);
+    }
 
-  public Bootstrap(HttpClientProvider httpClientProvider) {
-    this.httpClientProvider = httpClientProvider;
-  }
-
-  @Override
+    @Override
   public DependencyProvider createDependencyProvider() {
     return new DependencyProvider() {
       @Override
       public <T> T getDependency(Class<T> aClass) {
         if (aClass == AiOrchestratorClient.class) {
-          return (T) new HttpAiOrchestratorClient(httpClientProvider);
+          return (T) aiOrchestratorClient;
         }
         throw new IllegalStateException("Can't inject " + aClass);
       }

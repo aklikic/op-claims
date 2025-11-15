@@ -7,7 +7,7 @@ import akka.javasdk.workflow.Workflow;
 import com.example.api.DentalClaim;
 import com.example.channelbpm.domain.ClaimBPMState;
 import com.example.channelbpm.domain.HITLFeedback;
-import com.example.channelbpm.domain.ProcessingStatus;
+import com.example.api.ProcessingStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -148,6 +148,9 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
     if (currentState() == null) {
       return effects().error("Workflow not started");
     }
+    if(currentState().status() == status) {
+        return effects().reply(Done.getInstance());
+    }
 
     logger.info("Received status update for claim {}: {}",
       currentState().claimId(), status);
@@ -181,6 +184,10 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
   public Effect<Done> requireHITL(String question) {
     if (currentState() == null) {
       return effects().error("Workflow not started");
+    }
+
+    if(currentState().status() == ProcessingStatus.HITL_REQUIRED) {
+      return effects().reply(Done.getInstance());
     }
 
     logger.info("HITL required for claim {}",

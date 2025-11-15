@@ -5,7 +5,7 @@ import akka.javasdk.annotations.http.HttpEndpoint;
 import akka.javasdk.annotations.http.Post;
 import akka.javasdk.client.ComponentClient;
 import com.example.channelbpm.application.ClaimBPMWorkflow;
-import com.example.channelbpm.domain.ProcessingStatus;
+import com.example.api.ProcessingStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

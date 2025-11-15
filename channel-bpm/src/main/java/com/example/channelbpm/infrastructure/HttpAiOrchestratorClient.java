@@ -11,17 +11,16 @@ import org.slf4j.LoggerFactory;
 public class HttpAiOrchestratorClient implements AiOrchestratorClient {
 
   private static final Logger logger = LoggerFactory.getLogger(HttpAiOrchestratorClient.class);
-  private static final String AI_ORCHESTRATOR_BASE_URL = "http://localhost:9000";
 
   private final HttpClient httpClient;
 
   public HttpAiOrchestratorClient(HttpClientProvider httpClientProvider) {
-    this.httpClient = httpClientProvider.httpClientFor(AI_ORCHESTRATOR_BASE_URL);
+    this.httpClient = httpClientProvider.httpClientFor("ai-orchestrator");
   }
 
   @Override
   public void submitClaim(String claimId, DentalClaim dentalClaim) {
-    logger.info("Submitting claim {} to AI Orchestrator at {}", claimId, AI_ORCHESTRATOR_BASE_URL);
+    logger.info("Submitting claim {} to AI Orchestrator", claimId);
 
     try {
       var response = httpClient

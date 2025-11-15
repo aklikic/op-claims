@@ -1,4 +1,4 @@
-package com.example.channelbpm.domain;
+package com.example.api;
 
 /**
  * Represents the current status of claim processing
@@ -12,7 +12,9 @@ public enum ProcessingStatus {
   /**
    * Claim sent to AI Orchestrator and awaiting response
    */
-  PROCESSING,
+  SCREENING,
+    VETTING,
+    ADJUDICATION,
 
   /**
    * AI Orchestrator has paused processing and requires human review

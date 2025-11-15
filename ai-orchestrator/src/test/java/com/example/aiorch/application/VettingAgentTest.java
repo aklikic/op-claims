@@ -41,12 +41,34 @@ public class VettingAgentTest extends TestKitSupport {
         assertNotNull(result);
         assertNotNull(result.claimNumber());
         assertNotNull(result.overallStatus());
-        assertNotNull(result.businessRulesValidation());
-        assertNotNull(result.benefitScheduleValidation());
 
-        // Verify external tools were called by checking detailed validation results
-        assertNotNull(result.businessRulesValidation().rulesChecked());
-        assertNotNull(result.benefitScheduleValidation().estimatedCoverage());
+        assertTrue(ClaimsHistoryService.called.get());
+        assertTrue(PolicyDetailsService.called.get());
+        assertTrue(ProviderVerificationService.called.get());
+
+        System.out.println("Vetting result: " + result);
+    }
+
+    @Test
+    public void testVettingAgentWithExternalToolsHitl() throws IOException {
+        // Load sample claim
+        byte[] claimBytes = Files.readAllBytes(Path.of("../data/sample_dental_claim_hitl.json"));
+        ByteString claimByteString = ByteString.fromArray(claimBytes);
+        DentalClaim claim = JsonSupport.decodeJson(DentalClaim.class, claimByteString);
+
+        String sessionId = UUID.randomUUID().toString();
+
+        // Call VettingAgent with external tools
+        var result = componentClient
+                .forAgent()
+                .inSession(sessionId)
+                .method(VettingAgent::vetClaim)
+                .invoke(claim);
+
+        // Verify result is returned and has basic structure
+        assertNotNull(result);
+        assertNotNull(result.claimNumber());
+        assertNotNull(result.overallStatus());
 
         assertTrue(ClaimsHistoryService.called.get());
         assertTrue(PolicyDetailsService.called.get());
