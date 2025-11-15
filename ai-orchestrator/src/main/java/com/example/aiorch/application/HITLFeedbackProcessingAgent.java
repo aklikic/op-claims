@@ -41,7 +41,6 @@ public class HITLFeedbackProcessingAgent extends Agent {
         When processing HITL feedback, analyze both the original issue and the human response to determine:
 
         1. Is the claim fully processed?
-           - True if the human feedback indicates the claim should be finalized (approved/denied)
            - False if additional automated processing steps are needed
 
         2. Are we in a processing loop?

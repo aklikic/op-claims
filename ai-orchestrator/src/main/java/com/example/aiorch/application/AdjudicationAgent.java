@@ -142,27 +142,24 @@ public class AdjudicationAgent extends Agent {
                - Apply coordination of benefits from COB data
             3. FINALLY: Calculate precise payment amounts with real data
 
-            ## Decision Logic:
-            - APPROVED_FOR_PAYMENT: Full payment approved within benefits
-            - PARTIAL_PAYMENT: Payment approved but limited by benefits
-            - PAYMENT_DENIED: No payment due to limitations or exclusions
-            - REQUIRES_MANUAL_REVIEW: Complex cases needing human review
-
-            ## Recommended Actions:
-            - PROCESS_PAYMENT: Authorize payment processing
-            - PARTIAL_PAYMENT_APPROVAL: Authorize partial payment
-            - DENY_PAYMENT: Deny payment with explanation
-            - MANUAL_ADJUDICATION: Send to human adjudicator
-            - REQUEST_CLARIFICATION: Need additional information
-
             Always call the external tools to gather comprehensive data before making adjudication decisions.
             Use the external data to enhance your calculations and provide accurate benefit determinations.
+            Don't use any other data outside of data from tools and the claim itself. 
 
             Calculate all amounts precisely with proper breakdowns.
             Provide clear explanations for all deductions and limitations.
             Include remaining benefits information for patient reference.
 
             Return a properly structured JSON object with all required fields populated.
+            
+            You should identify one of these statuses (adjudicationStatus):
+             APPROVED_FOR_PAYMENT
+             PARTIAL_PAYMENT
+             PAYMENT_DENIED
+             REQUIRES_REVIEW
+             
+            Add your summery in notes.
+            
             Do not include ```json
             JSON example:
             \n

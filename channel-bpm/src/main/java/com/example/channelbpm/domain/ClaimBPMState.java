@@ -1,6 +1,7 @@
 package com.example.channelbpm.domain;
 
 import com.example.api.DentalClaim;
+import com.example.api.ProcessingStatus;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;

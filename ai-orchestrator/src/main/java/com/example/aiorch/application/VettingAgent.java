@@ -137,17 +137,27 @@ public class VettingAgent extends Agent {
             - REJECTED: Critical failures or fraud indicators detected
 
             ## Process Flow:
-            1. FIRST: Use external tools to gather additional data
+            1. FIRST: Use external tools to gather additional data 
             2. THEN: Apply enhanced business rules with external data
             3. FINALLY: Make informed vetting decision
+            
 
             Always call the external tools to gather comprehensive data before making vetting decisions.
             Use the external data to enhance your validation and provide detailed explanations.
+            Don't use any other data outside of data from tools and the claim itself. 
 
             Return a properly structured JSON object with all required fields populated.
+            
+            You should identify one of these statuses (overallStatus):
+            APPROVED 
+            REQUIRES_REVIEW 
+            REJECTED 
+            
+            Add your summery in notes.
+            
             Do not include ```json
-            JSON example:
+            Example JSON:
             \n
-            """ + JsonSupport.encodeToString(VettingResult.createSampleApproved("12345"));
+            """ + VettingResult.createSampleApproved("CLAIM111");
 
 }

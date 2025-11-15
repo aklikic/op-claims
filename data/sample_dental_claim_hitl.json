@@ -1,0 +1,179 @@
+{
+  "claim_metadata": {
+    "claim_number": "CLM-2024-11-HITL789",
+    "submission_date": "2024-11-14",
+    "extraction_timestamp": "2024-11-14T10:30:00Z",
+    "document_types_processed": [
+      "itemized_receipt",
+      "clinical_treatment_notes"
+    ]
+  },
+  "patient": {
+    "name": {
+      "first": "Robert",
+      "middle": "James",
+      "last": "Wilson",
+      "full": "Robert James Wilson"
+    },
+    "date_of_birth": "1945-08-22",
+    "patient_id": "DEN987654321",
+    "contact": {
+      "address": {
+        "street": "123 Senior Living Blvd",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60601"
+      },
+      "phone": "(312) 555-7890",
+      "email": "rwilson@seniorcare.org"
+    },
+    "relationship_to_policyholder": "Self"
+  },
+  "policyholder": {
+    "name": {
+      "first": "Robert",
+      "middle": "James",
+      "last": "Wilson",
+      "full": "Robert James Wilson"
+    },
+    "date_of_birth": "1945-08-22",
+    "relationship_to_patient": "Self",
+    "is_same_as_patient": true
+  },
+  "insurance": {
+    "company_name": "Medicare Dental Plus",
+    "policy_number": "MED-456789123",
+    "group_number": "SENIOR-789",
+    "employer": "Retired - Former Government Employee",
+    "plan_type": "Medicare Advantage Dental",
+    "effective_date": "2024-01-01"
+  },
+  "provider": {
+    "name": "Dr. Maria Rodriguez",
+    "credentials": "DDS, MS",
+    "practice_name": "Advanced Periodontal Specialists",
+    "npi": "9876543210",
+    "tax_id": "98-7654321",
+    "license_number": "IL-DDS-12345",
+    "contact": {
+      "address": {
+        "street": "456 Specialist Drive, Floor 3",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60602"
+      },
+      "phone": "(312) 555-9876",
+      "email": "office@advancedperio.com"
+    }
+  },
+  "service_details": {
+    "date_of_service": "2024-11-13",
+    "pre_authorization_number": null,
+    "procedures": [
+      {
+        "cdt_code": "D4341",
+        "description": "Periodontal scaling and root planing - four or more teeth per quadrant",
+        "tooth_number": "1-16",
+        "tooth_surface": "ALL",
+        "fee": 850.00,
+        "date_performed": "2024-11-13"
+      },
+      {
+        "cdt_code": "D4342",
+        "description": "Periodontal scaling and root planing - one to three teeth per quadrant",
+        "tooth_number": "17-32",
+        "tooth_surface": "ALL",
+        "fee": 650.00,
+        "date_performed": "2024-11-13"
+      },
+      {
+        "cdt_code": "D4910",
+        "description": "Periodontal maintenance",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 275.00,
+        "date_performed": "2024-11-13"
+      },
+      {
+        "cdt_code": "D0180",
+        "description": "Comprehensive periodontal evaluation - new or established patient",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 125.00,
+        "date_performed": "2024-11-13"
+      },
+      {
+        "cdt_code": "D1110",
+        "description": "Prophylaxis (cleaning) - adult",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 120.00,
+        "date_performed": "2024-10-15"
+      }
+    ],
+    "diagnosis": {
+      "icd10_code": "K05.30",
+      "description": "Chronic periodontitis, generalized, severe"
+    }
+  },
+  "financial": {
+    "total_charges": 2020.00,
+    "patient_payment": {
+      "amount": 0.00,
+      "payment_method": "Insurance Only",
+      "payment_date": null,
+      "transaction_id": null
+    },
+    "insurance_claim_amount": 2020.00,
+    "insurance_responsibility": 2020.00,
+    "breakdown": {
+      "subtotal": 2020.00,
+      "tax": 0.00,
+      "adjustments": 0.00
+    }
+  },
+  "clinical_information": {
+    "chief_complaint": "Patient presents with severe periodontal disease. Multiple teeth showing mobility grade II-III. Patient reports bleeding gums, bad taste, and difficulty chewing. Has diabetes and takes blood thinners.",
+    "examination_findings": "Generalized severe chronic periodontitis. Probing depths 6-10mm throughout. Grade III mobility on teeth 8, 9, 24, 25. Heavy calculus deposits. Purulent exudate from several sites.",
+    "diagnosis_details": "Severe chronic periodontitis affecting entire dentition. Multiple teeth have guarded to poor prognosis. Patient is high-risk due to diabetes and anticoagulation therapy.",
+    "treatment_notes": "Extensive scaling and root planing performed under local anesthesia. Patient required extended treatment time due to severity of condition. Discussed potential need for extractions and implants.",
+    "radiographic_findings": "Horizontal and vertical bone loss throughout. Furcation involvement on molars. Widened PDL spaces. Some teeth showing less than 25% bone support.",
+    "post_operative_instructions": "Rinse with prescribed antimicrobial mouthwash. Take antibiotics as directed. Return in 2 weeks for re-evaluation. Strict diabetes management required."
+  },
+  "additional_information": {
+    "accident_related": false,
+    "work_related": false,
+    "other_insurance": true,
+    "prior_treatment": true,
+    "remarks": "Patient has had similar treatment within the past 12 months at different provider. Diabetes poorly controlled. Takes warfarin."
+  },
+  "signatures": {
+    "patient_signature_date": "2024-11-14",
+    "provider_signature_date": "2024-11-13",
+    "authorization_statement": "I authorize the release of any medical/dental information necessary to process this claim. I also authorize payment of dental benefits to the dentist or dental practice."
+  },
+  "supporting_documents": {
+    "receipt_number": "RCP-2024-11-HITL456",
+    "has_xrays": false,
+    "has_preauthorization": false,
+    "has_clinical_notes": true,
+    "additional_attachments": [
+      "Clinical treatment documentation",
+      "Medical history questionnaire"
+    ]
+  },
+  "data_quality": {
+    "completeness_score": 78,
+    "missing_required_fields": [
+      "preauthorization_approval",
+      "xray_documentation"
+    ],
+    "ocr_confidence_notes": "Some fields extracted with medium confidence - missing pre-auth",
+    "warnings": [
+      "High-cost claim requires additional review",
+      "Missing pre-authorization for extensive periodontal treatment",
+      "Patient has recent similar treatment history",
+      "Complex medical conditions present"
+    ]
+  }
+}

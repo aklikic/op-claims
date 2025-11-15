@@ -1,14 +1,19 @@
 package com.example.channelbpm.application;
 
+import akka.javasdk.annotations.Component;
+import akka.javasdk.annotations.Consume;
 import akka.javasdk.client.ComponentClient;
 import akka.javasdk.consumer.Consumer;
 import com.example.api.ClaimProcessingEvent;
-import com.example.channelbpm.domain.ProcessingStatus;
+import com.example.api.ProcessingStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
-//@Component(id = "ai-orch-consumer")
+@Component(id = "ai-orch-consumer")
+@Consume.FromServiceStream(
+        service = "ai-orchestrator",
+        id = "ai-orchestrator-events" )
 public class AIOrchestratorConsumer extends Consumer {
 
   private static final Logger logger = LoggerFactory.getLogger(AIOrchestratorConsumer.class);
@@ -20,23 +25,27 @@ public class AIOrchestratorConsumer extends Consumer {
   }
 
   public Effect onEvent(ClaimProcessingEvent event) {
-    return switch (event) {
-      case ClaimProcessingEvent.ClaimProcessingStateUpdated updated -> {
-        var newStatus = ProcessingStatus.valueOf(updated.newStatus());
+      try {
+          return switch (event) {
+              case ClaimProcessingEvent.ClaimProcessingStateUpdated updated -> {
 
-        componentClient.forWorkflow(updated.claimId())
-          .method(ClaimBPMWorkflow::notifyStatusUpdate)
-          .invoke(newStatus);
+                  componentClient.forWorkflow(updated.claimId())
+                          .method(ClaimBPMWorkflow::notifyStatusUpdate)
+                          .invoke(updated.newStatus());
 
-        yield effects().done();
+                  yield effects().done();
+              }
+              case ClaimProcessingEvent.HITLFeedbackRequired hitl -> {
+                  componentClient.forWorkflow(hitl.claimId())
+                          .method(ClaimBPMWorkflow::requireHITL)
+                          .invoke(hitl.question());
+
+                  yield effects().done();
+              }
+          };
+      }catch (Exception e) {
+          logger.error(e.getMessage(), e);
+          return effects().done();
       }
-      case ClaimProcessingEvent.HITLFeedbackRequired hitl -> {
-        componentClient.forWorkflow(hitl.claimId())
-          .method(ClaimBPMWorkflow::requireHITL)
-          .invoke(hitl.question());
-
-        yield effects().done();
-      }
-    };
   }
 }
