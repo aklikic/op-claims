@@ -42,7 +42,7 @@
   },
   "insurance": {
     "company_name": "Medicare Dental Plus",
-    "policy_number": "MED-456789123",
+    "policy_number": "POL-789123",
     "group_number": "SENIOR-789",
     "employer": "Retired - Former Government Employee",
     "plan_type": "Medicare Advantage Dental",
@@ -75,7 +75,7 @@
         "description": "Periodontal scaling and root planing - four or more teeth per quadrant",
         "tooth_number": "1-16",
         "tooth_surface": "ALL",
-        "fee": 850.00,
+        "fee": 400.00,
         "date_performed": "2024-11-13"
       },
       {
@@ -83,15 +83,7 @@
         "description": "Periodontal scaling and root planing - one to three teeth per quadrant",
         "tooth_number": "17-32",
         "tooth_surface": "ALL",
-        "fee": 650.00,
-        "date_performed": "2024-11-13"
-      },
-      {
-        "cdt_code": "D4910",
-        "description": "Periodontal maintenance",
-        "tooth_number": null,
-        "tooth_surface": null,
-        "fee": 275.00,
+        "fee": 300.00,
         "date_performed": "2024-11-13"
       },
       {
@@ -101,14 +93,6 @@
         "tooth_surface": null,
         "fee": 125.00,
         "date_performed": "2024-11-13"
-      },
-      {
-        "cdt_code": "D1110",
-        "description": "Prophylaxis (cleaning) - adult",
-        "tooth_number": null,
-        "tooth_surface": null,
-        "fee": 120.00,
-        "date_performed": "2024-10-15"
       }
     ],
     "diagnosis": {
@@ -117,17 +101,17 @@
     }
   },
   "financial": {
-    "total_charges": 2020.00,
+    "total_charges": 825.00,
     "patient_payment": {
       "amount": 0.00,
       "payment_method": "Insurance Only",
       "payment_date": null,
       "transaction_id": null
     },
-    "insurance_claim_amount": 2020.00,
-    "insurance_responsibility": 2020.00,
+    "insurance_claim_amount": 825.00,
+    "insurance_responsibility": 825.00,
     "breakdown": {
-      "subtotal": 2020.00,
+      "subtotal": 825.00,
       "tax": 0.00,
       "adjustments": 0.00
     }
@@ -143,9 +127,9 @@
   "additional_information": {
     "accident_related": false,
     "work_related": false,
-    "other_insurance": true,
+    "other_insurance": false,
     "prior_treatment": true,
-    "remarks": "Patient has had similar treatment within the past 12 months at different provider. Diabetes poorly controlled. Takes warfarin."
+    "remarks": "Patient requires extensive periodontal treatment. Medical conditions are well-controlled."
   },
   "signatures": {
     "patient_signature_date": "2024-11-14",
@@ -154,26 +138,23 @@
   },
   "supporting_documents": {
     "receipt_number": "RCP-2024-11-HITL456",
-    "has_xrays": false,
+    "has_xrays": true,
     "has_preauthorization": false,
     "has_clinical_notes": true,
     "additional_attachments": [
+      "Digital X-rays (periodontal series)",
       "Clinical treatment documentation",
       "Medical history questionnaire"
     ]
   },
   "data_quality": {
-    "completeness_score": 78,
+    "completeness_score": 95,
     "missing_required_fields": [
-      "preauthorization_approval",
-      "xray_documentation"
+      "preauthorization_approval"
     ],
-    "ocr_confidence_notes": "Some fields extracted with medium confidence - missing pre-auth",
+    "ocr_confidence_notes": "All critical fields extracted with high confidence - missing only pre-authorization",
     "warnings": [
-      "High-cost claim requires additional review",
-      "Missing pre-authorization for extensive periodontal treatment",
-      "Patient has recent similar treatment history",
-      "Complex medical conditions present"
+      "Missing pre-authorization for extensive periodontal treatment"
     ]
   }
 }

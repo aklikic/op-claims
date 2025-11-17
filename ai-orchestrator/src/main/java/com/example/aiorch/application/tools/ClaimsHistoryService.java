@@ -100,6 +100,41 @@ public class ClaimsHistoryService {
                 )
             );
 
+            case "DEN123456789" -> new ClaimsHistoryResult(
+                patientId,
+                "Sarah Michelle Johnson",
+                years,
+                List.of(
+                    new HistoricalClaim("CLM-2024-003", LocalDate.of(2024, 4, 20), "D1110", "Cleaning", BigDecimal.valueOf(115.00), "PAID"),
+                    new HistoricalClaim("CLM-2023-078", LocalDate.of(2023, 10, 15), "D1110", "Cleaning", BigDecimal.valueOf(110.00), "PAID")
+                ),
+                new PatternAnalysis(
+                    false,
+                    List.of(),
+                    2,
+                    BigDecimal.valueOf(225.00),
+                    "Normal preventive care utilization pattern"
+                )
+            );
+
+            case "DEN987654321" -> new ClaimsHistoryResult(
+                patientId,
+                "Robert James Wilson",
+                years,
+                List.of(
+                    new HistoricalClaim("CLM-2024-004", LocalDate.of(2024, 6, 10), "D1110", "Cleaning", BigDecimal.valueOf(125.00), "PAID"),
+                    new HistoricalClaim("CLM-2023-115", LocalDate.of(2023, 12, 5), "D4355", "Scaling and root planing", BigDecimal.valueOf(650.00), "PAID"),
+                    new HistoricalClaim("CLM-2023-089", LocalDate.of(2023, 6, 18), "D1110", "Cleaning", BigDecimal.valueOf(120.00), "PAID")
+                ),
+                new PatternAnalysis(
+                    false,
+                    List.of("Previous periodontal treatment - monitoring required"),
+                    3,
+                    BigDecimal.valueOf(895.00),
+                    "Patient has history of periodontal treatment, current claim appears consistent with ongoing care"
+                )
+            );
+
             default -> new ClaimsHistoryResult(
                 patientId,
                 "Unknown Patient",

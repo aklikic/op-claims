@@ -44,7 +44,7 @@
   },
   "insurance": {
     "company_name": "BlueCross BlueShield Dental",
-    "policy_number": "BCBS-987654321",
+    "policy_number": "POL-123456",
     "group_number": "EMP-45678",
     "employer": "Springfield General Hospital",
     "plan_type": "PPO Dental Plan",

@@ -110,11 +110,16 @@ public class ClaimsProcessingWorkflow extends Workflow<ClaimsProcessingState> {
 
         var orchestrationResult = componentClient
             .forAgent()
-            .inSession(commandContext().workflowId() + "-orchestration")
+            .inSession(getClaimsOrchestrationAgentSessionId())
             .method(ClaimsOrchestrationAgent::evaluateProcessingProgress)
             .invoke(progressRequest);
 
         return onOrchestrationComplete(orchestrationResult);
+    }
+
+    private String getClaimsOrchestrationAgentSessionId(){
+        //return commandContext().workflowId() + "-orchestration"
+        return commandContext().workflowId();
     }
 
     @StepName("hitl-feedback-step")
@@ -147,12 +152,17 @@ public class ClaimsProcessingWorkflow extends Workflow<ClaimsProcessingState> {
 
         var hitlProcessingResult = componentClient
                 .forAgent()
-                .inSession(commandContext().workflowId() + "-hitl-feedback")
+                .inSession(getHITLFeedbackProcessingAgentSessionId())
                 .method(HITLFeedbackProcessingAgent::processHITLFeedback)
                 .invoke(hitlRequest);
 
         return onOrchestrationComplete(hitlProcessingResult);
 
+    }
+
+    private String getHITLFeedbackProcessingAgentSessionId(){
+        //return commandContext().workflowId() + "-hitl-feedback"
+        return commandContext().workflowId();
     }
 
     private String determineCurrentTask() {

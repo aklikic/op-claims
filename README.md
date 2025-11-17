@@ -1,6 +1,6 @@
 # 🦷 Dental Claims Processing System with AI Orchestration
 
-A comprehensive Akka SDK-based dental claims processing system demonstrating multi-agent AI orchestration, Human-in-the-Loop (HITL) workflows, and service-to-service eventing for automated claims adjudication.
+An Akka SDK-based dental claims processing system demonstrating multi-agent AI orchestration, Human-in-the-Loop (HITL) workflows, and service-to-service eventing for automated claims adjudication.
 
 ## 🏗️ Architecture Overview
 
@@ -11,44 +11,6 @@ This system implements an automated dental claims processing pipeline with intel
 1. **AI Orchestrator** (`ai-orchestrator/`) - Core intelligence engine with multi-agent workflow
 2. **Channel BPM** (`channel-bpm/`) - Mock business process management system
 3. **API Module** (`api/`) - Shared data models and interfaces
-
-### High-Level Process Flow
-
-```mermaid
-sequenceDiagram
-participant Channel as Channel
-participant BPM as BPM
-participant AIO as AI Orchestrator
-participant CSP as Content Service Platform
-
-rect rgb(240, 248, 255)
-Note over Channel, AIO: Claim initialisation
-    Channel->>+AIO: Initiate claim [Claim info + document(s)]
-    AIO->>AIO: Documents OCR
-    AIO->>AIO: Populate a claim form from documents content
-    AIO->>AIO: Verify claim form against business rules
-    AIO->>-Channel: Claim form or an error
-end
-
-rect rgb(240, 248, 255)
-    Note over Channel, CSP: Claim process
-    Channel->>+BPM: Claim process (claim info + document(s))
-    BPM->>CSP: Store documents
-    BPM->>+AIO: Submit a claim form
-    AIO->>AIO: validating claim type and completeness
-    AIO-->>BPM: HITL/status
-    BPM-->>Channel: HITL/status
-    AIO->>AIO: checking against rules and benefit schedules
-    AIO-->>BPM: HITL/status
-    BPM-->>Channel: HITL/status
-    AIO->>AIO: computing payable amounts
-    AIO-->>BPM: HITL/status
-    BPM-->>-Channel: HITL / status
-    Channel->>BPM: HITL feedback
-    BPM->>AIO: HITL feedback
-    AIO->>-AIO: HITL feedback evaluation and execution
-end
-```
 
 ## 🤖 AI Orchestration Workflow
 
@@ -179,7 +141,6 @@ AIO->>ClaimBPM_W: HITL feedback accepted
 
 - **Channel Service** - Simplified to web UI and REST endpoints
 - **Business Process Management (BPM)** - Mock workflow that simulates enterprise BPM systems
-- **Content Service Platform** - Not required since claim initiation scope is excluded
 - **External Tools** - Mock APIs returning static data for:
   - Fee schedules and allowable amounts
   - Claims history and payment patterns
@@ -187,7 +148,7 @@ AIO->>ClaimBPM_W: HITL feedback accepted
   - Provider verification results
   - Coordination of benefits information
 
-### What's Real
+### What's NOT Mocked
 
 - **AI Orchestration Logic** - Full multi-agent workflow with dynamic orchestration
 - **HITL Integration** - Complete human-in-the-loop workflow capabilities
@@ -216,90 +177,71 @@ export GOOGLE_AI_GEMINI_API_KEY="your-google-ai-api-key-here"
 
 ## 🚀 Quick Start
 
-### 1. Clone and Build
+### 1. Build
 
 ```bash
-git clone <repository-url>
-cd op-claims
-
 # Build all modules
 mvn clean install
 ```
 
-### 2. Configure API Keys
+### 2. Run Locally
 
-Choose your AI provider and set the corresponding environment variable:
-
+Run ai-orchestrator service
 ```bash
-# For OpenAI
-export OPENAI_API_KEY="sk-your-openai-key"
-
-# OR for Google AI
-export GOOGLE_AI_GEMINI_API_KEY="your-gemini-key"
+ mvn clean compile exec:java -pl ai-orchestrator
 ```
-
-### 3. Run Locally
-
-Start both services in separate terminals:
-
+Run channel-bpm mock service
 ```bash
-# Terminal 1: Start AI Orchestrator (Port 9020)
-cd ai-orchestrator
-mvn compile exec:java
-
-# Terminal 2: Start Channel BPM (Port 9021)
-cd channel-bpm
-mvn compile exec:java
+ mvn clean compile exec:java -pl channel-bpm
 ```
-
-### 4. Access Web Interfaces
-
-- **AI Orchestrator**: http://localhost:9020 (if available)
-- **Channel BPM Monitor**: http://localhost:9021
 
 ## 🧪 Testing
+
+
+### Sample Test Claims
+
+The system includes sample dental claim data:
+
+- `data/sample_dental_claim.json` - Standard claim for testing (should always be approved)
+- `data/sample_dental_claim_hitl.json` - HITL test claim with missing pre-authorization
+
+#### HITL Test Scenario
+
+The `sample_dental_claim_hitl.json` is specifically designed to trigger HITL for **one single issue**:
+- **Missing Pre-authorization**: Claim has `"pre_authorization_number": null` for periodontal procedures D4341+D4342 ($700 total)
+
+All other validation aspects are valid:
+- ✅ Provider NPI (9876543210) is verified and in network (Dr. Maria Rodriguez, trust score 9)
+- ✅ Policy (POL-789123) is active with sufficient benefits ($2,850 remaining)
+- ✅ All procedure codes (D4341, D4342, D0180) are covered under periodontal range
+- ✅ Patient has appropriate claims history with previous periodontal treatment
+- ✅ X-rays and clinical documentation are provided
+- ✅ Data quality score is high (95%), only missing pre-authorization
+- ✅ Total claim ($825) is well within benefit limits
+- ✅ No coordination of benefits complexity (primary coverage only)
+
+The VettingAgent has explicit rules to flag procedures D4341+D4342 when exceeding $500 total without pre-authorization.
+
+#### HITL Resolution
+
+To resolve the HITL claim, submit feedback confirming pre-authorization:
+
+```bash
+curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
+  -H "Content-Type: application/json" \
+  -d '{
+    "feedback": "Claim is eligible"
+  }'
+```
+
+After HITL feedback, the claim should proceed to automated approval.
 
 ### Run Unit Tests
 
 ```bash
 # Test all modules
 mvn test
-
-# Test specific module
-cd ai-orchestrator
-mvn test
-
-# Test with specific profile
-mvn test -P integration-tests
 ```
-
-### Sample Test Claims
-
-The system includes sample dental claim data:
-
-- `data/sample_dental_claim.json` - Standard claim for testing
-- `data/sample_dental_claim_hitl.json` - Complex claim that triggers HITL
-
-### Integration Testing
-
-```bash
-# Run integration tests with Awaitility for async workflows
-mvn test -Dtest=*IntegrationTest
-
-# Run workflow tests with mocked AI responses
-mvn test -Dtest=ClaimsProcessingWorkflowMockedTest
-```
-
-## 🔧 Configuration
-
-### Application Properties
-
-Key configuration files:
-
-- `ai-orchestrator/src/main/resources/application.conf` - AI Orchestrator settings
-- `channel-bpm/src/main/resources/application.conf` - BPM service settings
-
-The system automatically detects AI providers based on environment variables and uses GPT-4 for OpenAI or Gemini Pro for Google AI by default.
 
 ## 📡 API Reference
 
@@ -307,15 +249,15 @@ The system automatically detects AI providers based on environment variables and
 
 ```bash
 # Submit a claim for processing
-curl -X POST http://localhost:9020/claims/{claimId}/submit \
+curl -X POST http://localhost:9000/claims/{claimId}/submit \
   -H "Content-Type: application/json" \
   -d @data/sample_dental_claim.json
 
 # Get claim processing status
-curl -X GET http://localhost:9020/claims/{claimId}
+curl -X GET http://localhost:9000/claims/{claimId}
 
 # Submit HITL feedback
-curl -X POST http://localhost:9020/claims/{claimId}/hitl-feedback \
+curl -X POST http://localhost:9000/claims/{claimId}/hitl-feedback \
   -H "Content-Type: application/json" \
   -d '{"claimId": "CLM-123", "feedback": "Approved with conditions"}'
 ```
@@ -324,14 +266,22 @@ curl -X POST http://localhost:9020/claims/{claimId}/hitl-feedback \
 
 ```bash
 # Submit sample claim via BPM
-curl -X POST http://localhost:9021/bpm/claims/submit-sample \
+curl -X POST http://localhost:9001/bmp/claims/submit-sample \
+  -H "Content-Type: application/json"
+
+# Submit predefined sample claim (standard claim that should pass)
+curl -X POST "http://localhost:9001/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim.json" \
+  -H "Content-Type: application/json"
+
+# Submit predefined sample claim (complex claim that triggers HITL)
+curl -X POST "http://localhost:9001/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim_hitl.json" \
   -H "Content-Type: application/json"
 
 # Check claim status through BPM
-curl -X GET http://localhost:9021/bpm/claims/{claimId}/status
+curl -X GET http://localhost:9001/bpm/claims/{claimId}/status
 
 # Submit HITL feedback through BPM
-curl -X POST http://localhost:9021/bpm/claims/{claimId}/hitl-feedback \
+curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
   -H "Content-Type: application/json" \
   -d '{"feedback": "Approved for payment"}'
 ```
@@ -340,7 +290,7 @@ curl -X POST http://localhost:9021/bpm/claims/{claimId}/hitl-feedback \
 
 ### Channel BPM Monitor
 
-1. **Navigate** to http://localhost:9021
+1. **Navigate** to http://localhost:9001
 2. **Submit Sample Claim** - Click to automatically submit a test claim
 3. **Monitor Status** - View real-time claim processing status
 4. **HITL Interaction** - Provide human feedback when required
@@ -358,18 +308,9 @@ curl -X POST http://localhost:9021/bpm/claims/{claimId}/hitl-feedback \
 
 ### Deploy to Akka Cloud
 
-1. **Install Akka CLI**:
-   ```bash
-   # macOS
-   brew install lightbend/brew/akka
+1. **Install Akka CLI and Auth**
 
-   # Or download from https://doc.akka.io/reference/cli/
-   ```
-
-2. **Authenticate**:
-   ```bash
-   akka auth login
-   ```
+Instruction [here](https://doc.akka.io/reference/cli/)
 
 3. **Deploy AI Orchestrator**:
    ```bash
