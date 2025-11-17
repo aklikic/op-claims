@@ -2,6 +2,7 @@ package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
+import akka.javasdk.agent.MemoryProvider;
 import akka.javasdk.annotations.AgentRole;
 import akka.javasdk.annotations.Component;
 import com.example.aiorch.application.tools.BenefitCalculationService;
@@ -44,6 +45,7 @@ public class AdjudicationAgent extends Agent {
     public Effect<AdjudicationResult> adjudicateClaim(DentalClaim claim) {
         return effects()
             .systemMessage(ENHANCED_SYSTEM_PROMPT)
+            .memory(MemoryProvider.none())
             .tools(benefitCalculationService, paymentHistoryService, coordinationOfBenefitsService)
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(AdjudicationResult.class)

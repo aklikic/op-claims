@@ -1,0 +1,167 @@
+{
+  "claim_metadata": {
+    "claim_number": "CLM-2024-10-789456",
+    "submission_date": "2024-10-16",
+    "extraction_timestamp": "2024-10-16T14:30:00Z",
+    "document_types_processed": [
+      "itemized_receipt",
+      "preauthorization_approval",
+      "clinical_treatment_notes",
+      "xray_documentation"
+    ]
+  },
+  "patient": {
+    "name": {
+      "first": "Sarah",
+      "middle": "Michelle",
+      "last": "Johnson",
+      "full": "Sarah Michelle Johnson"
+    },
+    "date_of_birth": "1985-03-15",
+    "patient_id": "DEN123456789",
+    "contact": {
+      "address": {
+        "street": "456 Oak Street, Apartment 2B",
+        "city": "Springfield",
+        "state": "IL",
+        "zip": "62701"
+      },
+      "phone": "(555) 234-5678",
+      "email": "sarah.johnson@email.com"
+    },
+    "relationship_to_policyholder": "Self"
+  },
+  "policyholder": {
+    "name": {
+      "first": "Sarah",
+      "middle": "Michelle",
+      "last": "Johnson",
+      "full": "Sarah Michelle Johnson"
+    },
+    "date_of_birth": "1985-03-15",
+    "relationship_to_patient": "Self",
+    "is_same_as_patient": true
+  },
+  "insurance": {
+    "company_name": "BlueCross BlueShield Dental",
+    "policy_number": "POL-123456",
+    "group_number": "EMP-45678",
+    "employer": "Springfield General Hospital",
+    "plan_type": "PPO Dental Plan",
+    "effective_date": "2024-01-01"
+  },
+  "provider": {
+    "name": "Dr. Robert Chen",
+    "credentials": "DDS",
+    "practice_name": "Springfield Family Dental Center",
+    "npi": "1234567890",
+    "tax_id": "12-3456789",
+    "license_number": "IL-DDS-98765",
+    "contact": {
+      "address": {
+        "street": "789 Main Street, Suite 200",
+        "city": "Springfield",
+        "state": "IL",
+        "zip": "62702"
+      },
+      "phone": "(555) 876-5432",
+      "email": null
+    }
+  },
+  "service_details": {
+    "date_of_service": "2024-10-15",
+    "pre_authorization_number": "PA-2024-10-12345",
+    "procedures": [
+      {
+        "cdt_code": "D0150",
+        "description": "Comprehensive oral evaluation - new patient",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 95.00,
+        "date_performed": "2024-10-15"
+      },
+      {
+        "cdt_code": "D0274",
+        "description": "Bitewing X-rays - four films",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 85.00,
+        "date_performed": "2024-10-15"
+      },
+      {
+        "cdt_code": "D1110",
+        "description": "Prophylaxis (cleaning) - adult",
+        "tooth_number": null,
+        "tooth_surface": null,
+        "fee": 120.00,
+        "date_performed": "2024-10-15"
+      },
+      {
+        "cdt_code": "D2391",
+        "description": "Resin-based composite - one surface, posterior",
+        "tooth_number": "14",
+        "tooth_surface": "O",
+        "fee": 185.00,
+        "date_performed": "2024-10-15"
+      }
+    ],
+    "diagnosis": {
+      "icd10_code": "K02.9",
+      "description": "Dental caries, unspecified"
+    }
+  },
+  "financial": {
+    "total_charges": 485.00,
+    "patient_payment": {
+      "amount": 145.50,
+      "payment_method": "transfer",
+      "payment_date": "2024-10-15",
+      "transaction_id": "TXN-20241015-7892",
+      "iban_account_number": "PL61109010140000071219812874"
+    },
+    "insurance_claim_amount": 339.50,
+    "insurance_responsibility": 339.50,
+    "breakdown": {
+      "subtotal": 485.00,
+      "tax": 0.00,
+      "adjustments": 0.00
+    }
+  },
+  "clinical_information": {
+    "chief_complaint": "Patient presents for new patient comprehensive examination. Reports sensitivity in upper right quadrant when chewing, particularly with cold foods.",
+    "examination_findings": "Moderate occlusal decay noted on tooth #14. Cold sensitivity test positive. Percussion test negative. No periapical pathology visible on radiograph.",
+    "diagnosis_details": "Dental caries, tooth #14 - Moderate occlusal decay extending into dentin",
+    "treatment_notes": "Complete caries excavation performed. Conservative class I preparation. Glass ionomer liner placed. Resin composite restoration completed. Patient tolerated procedure well.",
+    "radiographic_findings": "Radiolucent area noted on occlusal surface of tooth #14 extending approximately 3-4mm into dentin. No periapical pathology observed.",
+    "post_operative_instructions": "Some sensitivity to hot/cold expected for 1-2 weeks. Avoid chewing hard foods on right side for 24 hours. Contact office if severe pain develops."
+  },
+  "additional_information": {
+    "accident_related": false,
+    "work_related": false,
+    "other_insurance": false,
+    "prior_treatment": false,
+    "remarks": null
+  },
+  "signatures": {
+    "patient_signature_date": "2024-10-16",
+    "provider_signature_date": "2024-10-15",
+    "authorization_statement": "I authorize the release of any medical/dental information necessary to process this claim. I also authorize payment of dental benefits to the dentist or dental practice."
+  },
+  "supporting_documents": {
+    "receipt_number": "RCP-2024-10-3456",
+    "has_xrays": true,
+    "has_preauthorization": true,
+    "has_clinical_notes": true,
+    "additional_attachments": [
+      "Digital X-rays (4 bitewing films)",
+      "Pre-authorization approval letter",
+      "Clinical treatment documentation"
+    ]
+  },
+  "data_quality": {
+    "completeness_score": 95,
+    "missing_required_fields": [],
+    "ocr_confidence_notes": "All critical fields extracted with high confidence",
+    "warnings": []
+  }
+}

@@ -1,16 +1,22 @@
 package com.example.channelbpm.api;
 
+import akka.javasdk.JsonSupport;
 import akka.javasdk.annotations.Acl;
 import akka.javasdk.annotations.http.Get;
 import akka.javasdk.annotations.http.HttpEndpoint;
 import akka.javasdk.annotations.http.Post;
 import akka.javasdk.client.ComponentClient;
+import akka.javasdk.http.AbstractHttpEndpoint;
+import akka.util.ByteString;
 import com.example.api.DentalClaim;
 import com.example.channelbpm.application.ClaimBPMWorkflow;
 import com.example.channelbpm.domain.HITLFeedback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /**
@@ -19,7 +25,7 @@ import java.util.UUID;
  */
 @HttpEndpoint("/bpm/claims")
 @Acl(allow = @Acl.Matcher(principal = Acl.Principal.INTERNET))
-public class ClaimBPMEndpoint {
+public class ClaimBPMEndpoint extends AbstractHttpEndpoint {
 
   private static final Logger logger = LoggerFactory.getLogger(ClaimBPMEndpoint.class);
 
@@ -68,12 +74,13 @@ public class ClaimBPMEndpoint {
     logger.info("Submitting sample claim with ID: {}", claimId);
 
     DentalClaim sampleClaim = createSampleClaim();
+    DentalClaim updatedClaim = updateClaimId(sampleClaim, claimId);
 
     try {
       String result = componentClient
         .forWorkflow(claimId)
         .method(ClaimBPMWorkflow::start)
-        .invoke(sampleClaim);
+        .invoke(updatedClaim);
 
       return new SubmitClaimResponse(
         claimId,
@@ -88,6 +95,99 @@ public class ClaimBPMEndpoint {
         "Failed to submit claim: " + e.getMessage()
       );
     }
+  }
+
+  /**
+   * Submits a predefined sample claim from resources for testing purposes.
+   * Generates a claim ID automatically and loads the specified JSON file.
+   * Usage: POST /bpm/claims/submit-predefined-sample?json_name=sample_dental_claim.json
+   */
+  @Post("/submit-predefined-sample")
+  public SubmitClaimResponse submitPredefinedSampleClaim() {
+    String claimId = UUID.randomUUID().toString();
+    var jsonName = requestContext().queryParams().getString("json_name").orElse("");
+    logger.info("Submitting predefined sample claim with generated ID: {} using JSON file: {}", claimId, jsonName);
+
+    try {
+      DentalClaim sampleClaim = loadClaimFromResource(jsonName);
+      DentalClaim updatedClaim = updateClaimId(sampleClaim, claimId);
+
+      String result = componentClient
+        .forWorkflow(claimId)
+        .method(ClaimBPMWorkflow::start)
+        .invoke(updatedClaim);
+
+      return new SubmitClaimResponse(
+        claimId,
+        "accepted",
+        result
+      );
+    } catch (Exception e) {
+      logger.error("Failed to submit predefined sample claim from {}", jsonName, e);
+      return new SubmitClaimResponse(
+        claimId,
+        "error",
+        "Failed to submit claim: " + e.getMessage()
+      );
+    }
+  }
+
+  /**
+   * Loads a DentalClaim from a JSON resource file
+   */
+  private DentalClaim loadClaimFromResource(String jsonName) throws IOException {
+    // Validate the JSON filename for security
+    if (!isValidJsonFileName(jsonName)) {
+      throw new IllegalArgumentException("Invalid JSON filename: " + jsonName + ". Only sample_dental_claim.json and sample_dental_claim_hitl.json are allowed.");
+    }
+
+    // Load from classpath resources
+    String resourcePath = "/data/" + jsonName;
+    try (InputStream inputStream = getClass().getResourceAsStream(resourcePath)) {
+      if (inputStream == null) {
+        throw new IOException("Resource not found: " + resourcePath);
+      }
+
+      String jsonContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+      return JsonSupport.decodeJson(DentalClaim.class, ByteString.fromString(jsonContent));
+    }
+  }
+
+  /**
+   * Validates that the JSON filename is one of the allowed predefined samples
+   */
+  private boolean isValidJsonFileName(String jsonName) {
+    return "sample_dental_claim.json".equals(jsonName) ||
+           "sample_dental_claim_hitl.json".equals(jsonName);
+  }
+
+  /**
+   * Updates the claim ID in a DentalClaim record with the generated UUID
+   */
+  private DentalClaim updateClaimId(DentalClaim originalClaim, String newClaimId) {
+    // Create new ClaimMetadata with updated claim number
+    var updatedMetadata = new DentalClaim.ClaimMetadata(
+      newClaimId,
+      originalClaim.claimMetadata().submissionDate(),
+      originalClaim.claimMetadata().extractionTimestamp(),
+      originalClaim.claimMetadata().documentTypesProcessed()
+    );
+
+    // Return new DentalClaim with updated metadata
+    return new DentalClaim(
+      updatedMetadata,
+      originalClaim.patient(),
+      originalClaim.policyholder(),
+      originalClaim.insurance(),
+      originalClaim.provider(),
+      originalClaim.serviceDetails(),
+      originalClaim.financial(),
+      originalClaim.clinicalInformation(),
+      originalClaim.additionalInformation(),
+      originalClaim.signatures(),
+      originalClaim.supportingDocuments(),
+      originalClaim.dataQuality()
+    );
   }
 
   /**

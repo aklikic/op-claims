@@ -2,6 +2,7 @@ package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
+import akka.javasdk.agent.MemoryProvider;
 import akka.javasdk.annotations.AgentRole;
 import akka.javasdk.annotations.Component;
 import com.example.aiorch.domain.ScreeningResult;
@@ -27,6 +28,7 @@ public class ScreeningAgent extends Agent {
     public Effect<ScreeningResult> screenClaim(DentalClaim claim) {
         return effects()
             .systemMessage(SYSTEM_PROMPT)
+            .memory(MemoryProvider.none())
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(ScreeningResult.class)
             .onFailure(throwable -> {

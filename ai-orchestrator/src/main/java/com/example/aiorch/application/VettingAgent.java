@@ -2,6 +2,7 @@ package com.example.aiorch.application;
 
 import akka.javasdk.JsonSupport;
 import akka.javasdk.agent.Agent;
+import akka.javasdk.agent.MemoryProvider;
 import akka.javasdk.annotations.AgentRole;
 import akka.javasdk.annotations.Component;
 import com.example.aiorch.application.tools.ClaimsHistoryService;
@@ -44,6 +45,7 @@ public class VettingAgent extends Agent {
     public Effect<VettingResult> vetClaim(DentalClaim claim) {
         return effects()
             .systemMessage(ENHANCED_SYSTEM_PROMPT)
+            .memory(MemoryProvider.none())
             .tools(providerService, claimsHistoryService, policyDetailsService)
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(VettingResult.class)
@@ -113,6 +115,17 @@ public class VettingAgent extends Agent {
             - Verify policy is active on service date
             - Check if benefits are available (not exhausted)
             - Validate member eligibility
+
+            ### Rule 5: Pre-Authorization Requirements (Critical)
+            - Extensive periodontal procedures require pre-authorization:
+              * D4341 (Scaling/root planing 4+ teeth per quadrant)
+              * D4342 (Scaling/root planing 1-3 teeth per quadrant)
+              * When combined procedures exceed $500 total
+            - Check claim's service_details.pre_authorization_number field
+            - If pre_authorization_number is null/missing for required procedures:
+              * Status: REQUIRES_REVIEW
+              * Notes: "Missing required pre-authorization for extensive periodontal treatment"
+            - If pre-authorization is present and valid: proceed with normal validation
 
             ## Enhanced Benefit Schedule Checks:
 

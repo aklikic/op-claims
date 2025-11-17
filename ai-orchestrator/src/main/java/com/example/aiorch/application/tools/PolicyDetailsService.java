@@ -40,7 +40,7 @@ public class PolicyDetailsService {
                 ),
                 new CoverageDetails(
                     100, 80, 50, 80,
-                    List.of("D1000-D1999", "D2000-D2999", "D6000-D6999"),
+                    List.of("D0000-D0999", "D1000-D1999", "D2000-D2999", "D6000-D6999"),
                     List.of("D9000-D9999")
                 ),
                 new CoordinationDetails(
@@ -59,24 +59,24 @@ public class PolicyDetailsService {
                 LocalDate.of(2024, 3, 1),
                 LocalDate.of(2025, 2, 28),
                 new BenefitDetails(
-                    BigDecimal.valueOf(1000.00),
+                    BigDecimal.valueOf(3000.00),
                     BigDecimal.valueOf(150.00),
-                    BigDecimal.valueOf(850.00),
+                    BigDecimal.valueOf(2850.00),
                     BigDecimal.valueOf(25.00),
                     BigDecimal.valueOf(25.00),
                     BigDecimal.ZERO
                 ),
                 new CoverageDetails(
                     100, 70, 40, 70,
-                    List.of("D1000-D1999", "D2000-D2999"),
+                    List.of("D0000-D0999", "D1000-D1999", "D2000-D2999", "D4000-D4999"),
                     List.of("D6000-D6999", "D8000-D8999")
                 ),
                 new CoordinationDetails(
-                    true,
-                    "Medicare",
-                    "SECONDARY"
+                    false,
+                    null,
+                    "PRIMARY"
                 ),
-                "Basic HMO plan with Medicare coordination"
+                "Basic HMO plan - primary coverage only"
             );
 
             case "POL-999999" -> new PolicyDetailsResult(
@@ -124,7 +124,7 @@ public class PolicyDetailsService {
                 ),
                 new CoverageDetails(
                     100, 80, 50, 80,
-                    List.of("D1000-D1999", "D2000-D2999", "D6000-D6999"),
+                    List.of("D0000-D0999", "D1000-D1999", "D2000-D2999", "D6000-D6999"),
                     List.of("D9000-D9999")
                 ),
                 new CoordinationDetails(
@@ -152,7 +152,7 @@ public class PolicyDetailsService {
                 ),
                 new CoverageDetails(
                     100, 80, 50, 80,
-                    List.of("D1000-D1999", "D2000-D2999", "D6000-D6999"),
+                    List.of("D0000-D0999", "D1000-D1999", "D2000-D2999", "D6000-D6999"),
                     List.of()
                 ),
                 new CoordinationDetails(

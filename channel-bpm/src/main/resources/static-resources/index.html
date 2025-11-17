@@ -349,10 +349,12 @@
                 <input type="text" id="claimId" placeholder="Enter claim ID to monitor">
             </div>
 
-            <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+            <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
                 <button id="startMonitoring" onclick="startMonitoring()">Start Monitoring</button>
                 <button id="stopMonitoring" class="hidden" onclick="stopMonitoring()">Stop Monitoring</button>
                 <button onclick="submitSampleClaim()" class="secondary-btn">Submit Sample Claim</button>
+                <button onclick="submitStandardClaim()" class="secondary-btn">Submit Standard Claim</button>
+                <button onclick="submitHITLClaim()">Submit HITL Claim</button>
             </div>
 
             <div id="alerts"></div>
@@ -460,6 +462,80 @@
             } catch (error) {
                 console.error('Error submitting sample claim:', error);
                 showAlert(`Failed to submit sample claim: ${error.message}`, 'error');
+            }
+        }
+
+        async function submitStandardClaim() {
+            try {
+                showAlert('Submitting standard claim (should pass)...', 'info');
+
+                const response = await fetch('/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim.json', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status === 'accepted') {
+                    showAlert(`Standard claim submitted! Claim ID: ${result.claimId}`, 'success');
+
+                    // Automatically populate claim ID and start monitoring
+                    document.getElementById('claimId').value = result.claimId;
+
+                    // Wait a moment for the workflow to start, then begin monitoring
+                    setTimeout(() => {
+                        startMonitoring();
+                    }, 500);
+                } else {
+                    showAlert(result.message || 'Failed to submit standard claim', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error submitting standard claim:', error);
+                showAlert(`Failed to submit standard claim: ${error.message}`, 'error');
+            }
+        }
+
+        async function submitHITLClaim() {
+            try {
+                showAlert('Submitting HITL claim (triggers human review)...', 'info');
+
+                const response = await fetch('/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim_hitl.json', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.status === 'accepted') {
+                    showAlert(`HITL claim submitted! Claim ID: ${result.claimId} - Watch for HITL review`, 'success');
+
+                    // Automatically populate claim ID and start monitoring
+                    document.getElementById('claimId').value = result.claimId;
+
+                    // Wait a moment for the workflow to start, then begin monitoring
+                    setTimeout(() => {
+                        startMonitoring();
+                    }, 500);
+                } else {
+                    showAlert(result.message || 'Failed to submit HITL claim', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error submitting HITL claim:', error);
+                showAlert(`Failed to submit HITL claim: ${error.message}`, 'error');
             }
         }
 
