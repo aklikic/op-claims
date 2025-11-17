@@ -207,9 +207,10 @@ public class ClaimBPMEndpoint {
         new java.math.BigDecimal("485.00"),
         new DentalClaim.PatientPayment(
           new java.math.BigDecimal("145.50"),
-          "Credit Card",
+          "transfer",
           now.minusDays(1),
-          "TXN-" + timestamp.toInstant().toEpochMilli()
+          "TXN-" + timestamp.toInstant().toEpochMilli(),
+          "PL61109010140000071219812874"
         ),
         new java.math.BigDecimal("339.50"),
         new java.math.BigDecimal("339.50"),

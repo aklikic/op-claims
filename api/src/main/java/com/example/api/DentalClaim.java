@@ -157,7 +157,9 @@ public record DentalClaim(
         @JsonProperty("amount") BigDecimal amount,
         @JsonProperty("payment_method") String paymentMethod,
         @JsonProperty("payment_date") LocalDate paymentDate,
-        @JsonProperty("transaction_id") String transactionId
+        @JsonProperty("transaction_id") String transactionId,
+        @JsonProperty("iban_account_number") String ibanAccountNumber
+
     ) {}
     
     /**
