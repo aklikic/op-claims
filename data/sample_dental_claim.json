@@ -114,9 +114,10 @@
     "total_charges": 485.00,
     "patient_payment": {
       "amount": 145.50,
-      "payment_method": "Credit Card",
+      "payment_method": "transfer",
       "payment_date": "2024-10-15",
-      "transaction_id": "TXN-20241015-7892"
+      "transaction_id": "TXN-20241015-7892",
+      "iban_account_number": "PL61109010140000071219812874"
     },
     "insurance_claim_amount": 339.50,
     "insurance_responsibility": 339.50,
