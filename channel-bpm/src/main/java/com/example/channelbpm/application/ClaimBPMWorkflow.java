@@ -5,9 +5,9 @@ import akka.javasdk.annotations.Component;
 import akka.javasdk.annotations.StepName;
 import akka.javasdk.workflow.Workflow;
 import com.example.api.DentalClaim;
+import com.example.api.ProcessingStatus;
 import com.example.channelbpm.domain.ClaimBPMState;
 import com.example.channelbpm.domain.HITLFeedback;
-import com.example.api.ProcessingStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -148,8 +148,8 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
     if (currentState() == null) {
       return effects().error("Workflow not started");
     }
-    if(currentState().status() == status) {
-        return effects().reply(Done.getInstance());
+    if (currentState().status() == status) {
+      return effects().reply(Done.getInstance());
     }
 
     logger.info("Received status update for claim {}: {}",
@@ -186,7 +186,7 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
       return effects().error("Workflow not started");
     }
 
-    if(currentState().status() == ProcessingStatus.HITL_REQUIRED) {
+    if (currentState().status() == ProcessingStatus.HITL_REQUIRED) {
       return effects().reply(Done.getInstance());
     }
 
