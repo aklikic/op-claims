@@ -1,5 +1,8 @@
 name: ai-orchestrator
 service:
+  telemetry:
+    tracing:
+      enabled: true
   env:
     - name: OPENAI_API_KEY
       valueFrom:
