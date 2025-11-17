@@ -163,8 +163,6 @@ participant HTTP as HTTP Endpoint
 participant ClaimBPM_W as Claim BPM Mock Workflow
 participant AIO_C as AI Orchestrator event consumer
 participant AIO as AI Orchestrator HTTP Endpoint
-participant Vetting_T as MCP Vetting Tools
-participant Adjudication_T as MCP Adjudication Tools
 
 UI->>HTTP: Submit verified claim form
 HTTP->>ClaimBPM_W: Start workflow per claim
@@ -172,9 +170,6 @@ HTTP->>UI: Accepted (Processing)
 
 ClaimBPM_W->>AIO: Process claim form
 AIO->>ClaimBPM_W: claim accepted
-
-AIO->>Vetting_T: get claims history, policy details, <br> fee schedule, pre-authorisations,...
-AIO->>Adjudication_T: get fee schedule, benefit packages, deductibles,...
 
 AIO_C-->>ClaimBPM_W: Consume AI Orchestrator events and update HITL/status
 

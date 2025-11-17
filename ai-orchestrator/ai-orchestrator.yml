@@ -1,0 +1,21 @@
+name: ai-orchestrator
+service:
+  telemetry:
+    tracing:
+      enabled: true
+  env:
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          key: OPENAI_API_KEY
+          name: api-key-secret
+    - name: GOOGLE_AI_GEMINI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          key: GOOGLE_AI_GEMINI_API_KEY
+          name: gemini-api-key-secret
+#  image: kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251115122817
+  image: kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251117101848
+  resources:
+    runtime:
+      mode: embedded
