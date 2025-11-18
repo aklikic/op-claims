@@ -3,11 +3,13 @@ package com.example.channelbpm.application;
 import akka.Done;
 import akka.javasdk.annotations.Component;
 import akka.javasdk.annotations.StepName;
+import akka.javasdk.http.HttpClientProvider;
 import akka.javasdk.workflow.Workflow;
 import com.example.api.DentalClaim;
 import com.example.api.ProcessingStatus;
 import com.example.channelbpm.domain.ClaimBPMState;
 import com.example.channelbpm.domain.HITLFeedback;
+import com.example.channelbpm.infrastructure.HttpAiOrchestratorClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,11 +27,10 @@ import static java.time.temporal.ChronoUnit.MINUTES;
 public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
 
   private static final Logger logger = LoggerFactory.getLogger(ClaimBPMWorkflow.class);
+  private final HttpClientProvider httpClientProvider;
 
-  private final AiOrchestratorClient aiOrchestratorClient;
-
-  public ClaimBPMWorkflow(AiOrchestratorClient aiOrchestratorClient) {
-    this.aiOrchestratorClient = aiOrchestratorClient;
+  public ClaimBPMWorkflow(HttpClientProvider httpClientProvider) {
+    this.httpClientProvider = httpClientProvider;
   }
 
   @Override
@@ -43,7 +44,7 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
   private StepEffect submitToAIOrchStep() {
     logger.info("Submitting claim {} to AI Orchestrator", currentState().claimId());
 
-    aiOrchestratorClient.submitClaim(currentState().claimId(), currentState().claimForm());
+    getAiOrchestratorClient().submitClaim(currentState().claimId(), currentState().claimForm());
 
     return stepEffects()
       .thenTransitionTo(ClaimBPMWorkflow::waitForCompletionStep);
@@ -133,12 +134,19 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
       .withStatus(ProcessingStatus.HITL_SUBMITTED)
       .withoutHITLRequest();
 
-    aiOrchestratorClient.submitFeedback(feedback);
+    getAiOrchestratorClient().submitFeedback(feedback);
 
     return effects()
       .updateState(newState)
       .transitionTo(ClaimBPMWorkflow::waitForCompletionStep)
       .thenReply("HITL feedback submitted");
+  }
+
+  /**
+   * Always create the client with injected provider, this will keep a correct trace context propagation
+   */
+  private HttpAiOrchestratorClient getAiOrchestratorClient() {
+    return new HttpAiOrchestratorClient(httpClientProvider);
   }
 
   /**
