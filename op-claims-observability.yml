@@ -5,4 +5,4 @@ metrics: {}
 traces:
   sampling:
     probabilistic:
-      percentage: "100"
+      percentage: "1"
