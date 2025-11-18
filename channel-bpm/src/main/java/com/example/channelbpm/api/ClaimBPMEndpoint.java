@@ -102,10 +102,10 @@ public class ClaimBPMEndpoint extends AbstractHttpEndpoint {
    * Generates a claim ID automatically and loads the specified JSON file.
    * Usage: POST /bpm/claims/submit-predefined-sample?json_name=sample_dental_claim.json
    */
-  @Post("/submit-predefined-sample")
-  public SubmitClaimResponse submitPredefinedSampleClaim() {
+  @Post("/submit-predefined-sample/{jsonName}")
+  public SubmitClaimResponse submitPredefinedSampleClaim(String jsonName) {
     String claimId = UUID.randomUUID().toString();
-    var jsonName = requestContext().queryParams().getString("json_name").orElse("");
+//    var jsonName = requestContext().queryParams().getString("json_name").orElse("");
     logger.info("Submitting predefined sample claim with generated ID: {} using JSON file: {}", claimId, jsonName);
 
     try {

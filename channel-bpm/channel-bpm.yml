@@ -1,0 +1,9 @@
+name: ai-orchestrator
+service:
+  telemetry:
+    tracing:
+      enabled: true
+  image:  kcr.us-east-1.kalix.io/lightbend-eng/op-claims/channel-bpm:1.0-SNAPSHOT-20251118092120
+  resources:
+    runtime:
+      mode: embedded

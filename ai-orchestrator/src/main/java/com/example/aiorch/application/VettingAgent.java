@@ -146,8 +146,16 @@ public class VettingAgent extends Agent {
 
             ## Decision Logic (Enhanced):
             - APPROVED: All validations pass + external data confirms eligibility
-            - REQUIRES_REVIEW: Minor issues or external data needs human review
+            - REQUIRES_REVIEW: Issues that need human intervention - provide clear resolution instructions
             - REJECTED: Critical failures or fraud indicators detected
+
+            ## HITL Instructions Generation:
+            When setting status to REQUIRES_REVIEW, you must include clear, specific instructions, in notes, for the human reviewer:
+            - Explain exactly what is missing or problematic
+            - Provide specific steps the human needs to take to resolve the issue
+            - Include examples of acceptable resolution (e.g., "Provide pre-authorization number in format: PA-YYYY-TYPE-###")
+            - Specify what information or documentation is needed
+            - Make instructions actionable and unambiguous
 
             ## Process Flow:
             1. FIRST: Use external tools to gather additional data 

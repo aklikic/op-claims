@@ -312,21 +312,23 @@ curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
 
 Instruction [here](https://doc.akka.io/reference/cli/)
 
-3. **Deploy AI Orchestrator**:
+2. **Build**:
    ```bash
-   cd ai-orchestrator
    mvn clean install -DskipTests
-   akka service deploy ai-orchestrator ai-orchestrator:latest --push
    ```
-
-4. **Deploy Channel BPM**:
+   Note: check the output for `Tagging image` for `ai-orcehstrator` and `channel-bpm` like: <br>
+    ```text
+   [INFO] DOCKER> Tagging image kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251118092120 successful!
+   ```
+3. **Push ai-orchestrator image to ACR**:
    ```bash
-   cd channel-bpm
-   mvn clean install -DskipTests
-   akka service deploy channel-bpm channel-bpm:latest --push
+    akka container-registry push kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251118092120
    ```
-
-5. **Configure Environment Variables**:
+4. **Push channel-bpm image to ACR**:
+```bash
+    akka container-registry push kcr.us-east-1.kalix.io/lightbend-eng/op-claims/channel-bpm:1.0-SNAPSHOT-20251118092120
+   ```
+5. **Deploy **:
    ```bash
    # Set AI API key in Akka Console
    akka service env-vars set ai-orchestrator OPENAI_API_KEY=your-key
@@ -345,214 +347,3 @@ akka service deploy ai-orchestrator ai-orchestrator:dev-tag --env development
 # Production
 akka service deploy ai-orchestrator ai-orchestrator:prod-tag --env production
 ```
-
-## 🔍 Monitoring and Observability
-
-### Service Health Checks
-
-```bash
-# Check AI Orchestrator health
-curl http://localhost:9020/health
-
-# Check Channel BPM health
-curl http://localhost:9021/health
-```
-
-### Metrics and Logging
-
-- **Akka Management**: Integrated health checks and readiness probes
-- **Structured Logging**: JSON-formatted logs for observability
-- **Distributed Tracing**: Request correlation across services
-- **Custom Metrics**: Claim processing metrics and HITL statistics
-
-### Service-to-Service Eventing
-
-The system implements comprehensive eventing:
-
-```java
-// ClaimsProcessingStateConsumer subscribes to workflow state changes
-@Component(id = "claims-processing-state-consumer")
-@Consume.FromWorkflow(ClaimsProcessingWorkflow.class)
-public class ClaimsProcessingStateConsumer extends Consumer {
-    public Effect onUpdate(ClaimsProcessingState state) {
-        // Maps domain events to API events for downstream consumption
-        ClaimProcessingEvent event = mapStateToEvent(state);
-        return effects().produce(event).done();
-    }
-}
-```
-
-## 🛠️ Development
-
-### Project Structure
-
-```
-op-claims/
-├── api/                           # Shared data models and interfaces
-│   ├── src/main/java/
-│   │   └── com/example/api/
-│   │       ├── DentalClaim.java          # Claim data model
-│   │       ├── ProcessingStatus.java    # Status enumeration
-│   │       └── ClaimProcessingEvent.java # Event interfaces
-├── ai-orchestrator/               # Core AI processing engine
-│   ├── src/main/java/
-│   │   └── com/example/aiorch/
-│   │       ├── application/              # Application layer
-│   │       │   ├── ClaimsProcessingWorkflow.java    # Main workflow
-│   │       │   ├── ClaimsOrchestrationAgent.java    # Progress evaluator
-│   │       │   ├── HITLFeedbackProcessingAgent.java # Human feedback processor
-│   │       │   ├── ScreeningAgent.java              # Completeness validator
-│   │       │   ├── VettingAgent.java                # Business rules checker
-│   │       │   ├── AdjudicationAgent.java           # Payment calculator
-│   │       │   └── ClaimsProcessingStateConsumer.java # Event consumer
-│   │       ├── domain/                   # Domain models
-│   │       └── infrastructure/           # External integrations
-├── channel-bpm/                   # Mock BPM service
-│   ├── src/main/java/
-│   │   └── com/example/channelbpm/
-│   │       ├── application/
-│   │       │   ├── ClaimBPMWorkflow.java # BPM workflow
-│   │       │   └── ClaimProcessingEndpoint.java # REST API
-│   │       └── infrastructure/
-│   └── src/main/resources/
-│       └── static-resources/
-│           └── index.html          # Web monitoring interface
-└── data/                          # Sample test data
-    ├── sample_dental_claim.json    # Standard test claim
-    └── sample_dental_claim_hitl.json # HITL-triggering claim
-```
-
-### Adding New Agents
-
-1. **Create Agent Class**:
-   ```java
-   @Component(id = "new-agent")
-   @AgentRole("worker")
-   public class NewAgent extends Agent {
-       public Effect<ResultType> processTask(InputType input) {
-           return effects()
-               .systemMessage("Your agent instructions")
-               .tools(externalService) // Optional external tools
-               .userMessage("Task: " + JsonSupport.encodeToString(input))
-               .responseAs(ResultType.class)
-               .thenReply();
-       }
-   }
-   ```
-
-2. **Integrate with Workflow**:
-   ```java
-   // Add to ClaimsProcessingWorkflow
-   .call(NewAgent::processTask)
-   .andThen(newResult -> /* handle result */)
-   ```
-
-3. **Add External Tools** (if needed):
-   ```java
-   @FunctionTool("tool-name")
-   public String externalServiceCall(String parameter) {
-       // Mock or real external service integration
-       return JsonSupport.encodeToString(result);
-   }
-   ```
-
-### Testing Patterns
-
-```java
-// Test with mock AI responses
-@Test
-public void testAgentWithMockResponse() {
-    TestModelProvider mockModel = TestModelProvider.of("Mock AI response");
-
-    var result = componentClient
-        .forAgent()
-        .inSession(sessionId)
-        .withModel(mockModel)
-        .method(MyAgent::processTask)
-        .invoke(testInput);
-
-    assertEquals(expectedResult, result);
-}
-
-// Test async workflows
-@Test
-public void testWorkflowWithAwaitility() {
-    // Start workflow
-    componentClient.forWorkflow(workflowId)
-        .method(ClaimsProcessingWorkflow::submitClaim)
-        .invoke(testClaim);
-
-    // Wait for completion
-    Awaitility.await()
-        .atMost(Duration.ofMinutes(2))
-        .until(() -> {
-            var result = componentClient.forWorkflow(workflowId)
-                .method(ClaimsProcessingWorkflow::getClaimResult)
-                .invoke();
-            return result.processingStatus() == ProcessingStatus.COMPLETED;
-        });
-}
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Code Style
-
-- Follow Java 21 best practices
-- Use Akka SDK patterns and conventions
-- Include comprehensive tests for new features
-- Document AI agent prompts and expected behaviors
-
-## 📄 License
-
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
-## 🔗 Additional Resources
-
-- [Akka SDK Documentation](https://doc.akka.io/sdk/)
-- [AI Agent Development Guide](https://doc.akka.io/concepts/ai-agents.html)
-- [Workflow Orchestration](https://doc.akka.io/concepts/workflows.html)
-- [Service-to-Service Eventing](https://doc.akka.io/concepts/eventing.html)
-- [Human-in-the-Loop Patterns](https://doc.akka.io/patterns/hitl.html)
-
-## 🆘 Troubleshooting
-
-### Common Issues
-
-1. **AI API Key Issues**:
-   ```bash
-   # Verify environment variable is set
-   echo $OPENAI_API_KEY
-   echo $GOOGLE_AI_GEMINI_API_KEY
-   ```
-
-2. **Port Conflicts**:
-   ```bash
-   # Check what's running on ports
-   lsof -i :9020
-   lsof -i :9021
-   ```
-
-3. **Maven Build Issues**:
-   ```bash
-   # Clean and rebuild
-   mvn clean install -U
-   ```
-
-4. **HITL Not Triggering**:
-   - Use `sample_dental_claim_hitl.json` which has complex conditions
-   - Check agent prompts for HITL trigger conditions
-   - Verify orchestration evaluation logic
-
-### Support
-
-For questions and support:
-- Create an issue in the repository
-- Check [Akka SDK Documentation](https://doc.akka.io/sdk/)
-- Join the [Akka Community](https://akka.io/community/)

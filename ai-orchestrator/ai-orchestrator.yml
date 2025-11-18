@@ -15,7 +15,7 @@ service:
           key: GOOGLE_AI_GEMINI_API_KEY
           name: gemini-api-key-secret
 #  image: kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251115122817
-  image: kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251117101848
+  image: kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251118094939
   resources:
     runtime:
       mode: embedded

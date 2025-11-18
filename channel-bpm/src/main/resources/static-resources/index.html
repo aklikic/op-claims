@@ -469,7 +469,7 @@
             try {
                 showAlert('Submitting standard claim (should pass)...', 'info');
 
-                const response = await fetch('/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim.json', {
+                const response = await fetch('/bpm/claims/submit-predefined-sample/sample_dental_claim.json', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -506,7 +506,7 @@
             try {
                 showAlert('Submitting HITL claim (triggers human review)...', 'info');
 
-                const response = await fetch('/bpm/claims/submit-predefined-sample?json_name=sample_dental_claim_hitl.json', {
+                const response = await fetch('/bpm/claims/submit-predefined-sample/sample_dental_claim_hitl.json', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
