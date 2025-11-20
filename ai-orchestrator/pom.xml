@@ -13,7 +13,6 @@
 
     <properties>
         <skip.docker>false</skip.docker>
-        <docker.image>kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator</docker.image>
     </properties>
 
     <dependencies>
