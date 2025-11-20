@@ -33,10 +33,12 @@ public class HttpAiOrchestratorClient implements AiOrchestratorClient {
       } else {
         logger.error("AI Orchestrator rejected claim {}: HTTP {}",
           claimId, response.status().intValue());
+        throw new RuntimeException("AI Orchestrator rejected claim " + claimId);
       }
 
     } catch (Exception e) {
       logger.error("Exception while submitting claim {} to AI Orchestrator", claimId, e);
+      throw e;
     }
   }
 
@@ -58,11 +60,13 @@ public class HttpAiOrchestratorClient implements AiOrchestratorClient {
       } else {
         logger.error("AI Orchestrator rejected HITL feedback for claim {}: HTTP {}",
           feedback.claimId(), response.status().intValue());
+        throw new RuntimeException("AI Orchestrator rejected feedback " + feedback.claimId());
       }
 
     } catch (Exception e) {
       logger.error("Exception while submitting HITL feedback for claim {} to AI Orchestrator",
         feedback.claimId(), e);
+      throw e;
     }
   }
 
