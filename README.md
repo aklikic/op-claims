@@ -10,7 +10,6 @@ This system implements an automated dental claims processing pipeline with intel
 
 1. **AI Orchestrator** (`ai-orchestrator/`) - Core intelligence engine with multi-agent workflow
 2. **Channel BPM** (`channel-bpm/`) - Mock business process management system
-3. **API Module** (`api/`) - Shared data models and interfaces
 
 ## 🤖 AI Orchestration Workflow
 
@@ -23,6 +22,7 @@ participant HTTP as HTTP Endpoint
 participant ClaimProc_W as Claim Processing Workflow
 participant ClaimProc_P as Claim Processing Producer
 participant Orch_A as Orchestrator Agent
+participant Hitl_A as HITL Feedback Orchestrator Agent
 participant Screening_A as Screening Agent
 participant Vetting_A as Vetting Agent
 participant Vetting_T as Vetting Tools
@@ -46,7 +46,7 @@ end
 rect rgb(240, 248, 255)
     Note over ClaimProc_W, Vetting_T: Vetting Execution and Evaluation Loop
     ClaimProc_W->>Vetting_A: checking against rules and benefit schedules
-    Vetting_A->>Vetting_T: get claims history, policy details, fee schedule, pre-authorisations,...
+    Vetting_A->>Vetting_T: get claims history, policy details, <br> fee schedule, pre-authorisations,...
     Vetting_A->>ClaimProc_W: Vetting result
 
     ClaimProc_W->>Orch_A: Evaluate vetting result
@@ -59,7 +59,7 @@ end
 rect rgb(240, 248, 255)
     Note over ClaimProc_W, Adjudication_T: Adjudication Execution and Evaluation Loop
     ClaimProc_W->>Adjudication_A: Compute payable amounts
-    Adjudication_A->>Adjudication_T: get fee schedule, benefit packages, deductibles,...
+    Adjudication_A->>Adjudication_T: get fee schedule, <br> benefit packages, deductibles,...
     ClaimProc_W->>ClaimProc_W: Compute result
 
     ClaimProc_W->>Orch_A: Evaluate compute result
@@ -71,13 +71,13 @@ rect rgb(240, 248, 255)
 end
 
 rect rgb(240, 248, 255)
-    Note over Orch_A, BPM: HITL Loop
+    Note over Hitl_A, BPM: HITL Loop
     ClaimProc_W-->>ClaimProc_P: HITL/status
     ClaimProc_P-->>BPM: HITL/status
     BPM->>HTTP: HITL feedback
     HTTP->>ClaimProc_W: HITL feedback (resume)
-    ClaimProc_W->>Orch_A: Evaluate HITL feedback
-    Orch_A->>ClaimProc_W: Next step (Screening|Vetting|Adjudication)
+    ClaimProc_W->>Hitl_A: Evaluate HITL feedback
+    Hitl_A->>ClaimProc_W: Next step (Screening|Vetting|Adjudication)
 end
 ```
 
@@ -181,7 +181,7 @@ export GOOGLE_AI_GEMINI_API_KEY="your-google-ai-api-key-here"
 
 ```bash
 # Build all modules
-mvn clean install
+mvn clean install -DskipTests
 ```
 
 ### 2. Run Locally
@@ -224,7 +224,7 @@ The VettingAgent has explicit rules to flag procedures D4341+D4342 when exceedin
 
 #### HITL Resolution
 
-To resolve the HITL claim, submit feedback confirming pre-authorization:
+To resolve the HITL claim, submit feedback confirming pre-authorization: `Claim is eligible`
 
 ```bash
 curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
@@ -249,15 +249,15 @@ mvn test
 
 ```bash
 # Submit a claim for processing
-curl -X POST http://localhost:9000/claims/{claimId}/submit \
+curl -X POST http://localhost:9010/claims/{claimId}/submit \
   -H "Content-Type: application/json" \
   -d @data/sample_dental_claim.json
 
 # Get claim processing status
-curl -X GET http://localhost:9000/claims/{claimId}
+curl -X GET http://localhost:9010/claims/{claimId}
 
 # Submit HITL feedback
-curl -X POST http://localhost:9000/claims/{claimId}/hitl-feedback \
+curl -X POST http://localhost:9010/claims/{claimId}/hitl-feedback \
   -H "Content-Type: application/json" \
   -d '{"claimId": "CLM-123", "feedback": "Approved with conditions"}'
 ```
@@ -290,60 +290,28 @@ curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
 
 ### Channel BPM Monitor
 
-1. **Navigate** to http://localhost:9001
-2. **Submit Sample Claim** - Click to automatically submit a test claim
-3. **Monitor Status** - View real-time claim processing status
-4. **HITL Interaction** - Provide human feedback when required
-5. **Status History** - Track claim progression through all stages
+Access the web interface at http://localhost:9001 for comprehensive claim processing monitoring and management.
 
-### Features:
+#### Claim Submission Options:
+1. **Submit Sample Claim** - Submits a dynamically generated test claim
+2. **Submit Standard Claim** - Submits a predefined claim that should auto-approve (`sample_dental_claim.json`)
+3. **Submit HITL Claim** - Submits a predefined claim that triggers human review (`sample_dental_claim_hitl.json`)
 
-- Real-time polling of claim status
-- Visual status badges with color coding
-- HITL panel for human intervention
-- Automatic claim ID population
-- Status history tracking
+#### Monitoring Features:
+- **Manual Claim Tracking** - Enter any claim ID to monitor existing claims
+- **Real-time Status Polling** - Automatic updates every 3 seconds with visual polling indicator
+- **Live Status Display** - Shows current claim status, stage, and last updated timestamp
+- **Status History** - Complete timeline of claim progression through all stages
 
-## ☁️ Deployment
+#### Human-in-the-Loop (HITL) Interface:
+- **HITL Detection** - Automatically displays review panel when human intervention required
+- **Interactive Feedback** - Text area for entering decisions and feedback
+- **Question Display** - Shows specific questions or issues requiring human review
+- **Feedback Submission** - Direct submission of human decisions back to the workflow
 
-### Deploy to Akka Cloud
-
-1. **Install Akka CLI and Auth**
-
-Instruction [here](https://doc.akka.io/reference/cli/)
-
-2. **Build**:
-   ```bash
-   mvn clean install -DskipTests
-   ```
-   Note: check the output for `Tagging image` for `ai-orcehstrator` and `channel-bpm` like: <br>
-    ```text
-   [INFO] DOCKER> Tagging image kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251118092120 successful!
-   ```
-3. **Push ai-orchestrator image to ACR**:
-   ```bash
-    akka container-registry push kcr.us-east-1.kalix.io/lightbend-eng/op-claims/ai-orchestrator:1.0-SNAPSHOT-20251118092120
-   ```
-4. **Push channel-bpm image to ACR**:
-```bash
-    akka container-registry push kcr.us-east-1.kalix.io/lightbend-eng/op-claims/channel-bpm:1.0-SNAPSHOT-20251118092120
-   ```
-5. **Deploy **:
-   ```bash
-   # Set AI API key in Akka Console
-   akka service env-vars set ai-orchestrator OPENAI_API_KEY=your-key
-   # OR
-   akka service env-vars set ai-orchestrator GOOGLE_AI_GEMINI_API_KEY=your-key
-   ```
-
-### Environment-Specific Configuration
-
-Create environment-specific configuration:
-
-```bash
-# Development
-akka service deploy ai-orchestrator ai-orchestrator:dev-tag --env development
-
-# Production
-akka service deploy ai-orchestrator ai-orchestrator:prod-tag --env production
-```
+#### Visual Features:
+- **Status Badges** - Color-coded status indicators (submitted, screening, vetting, adjudication, etc.)
+- **Error Display** - Shows error messages when processing fails
+- **Alert System** - Real-time notifications for actions and status changes
+- **Responsive Design** - Works on desktop and mobile devices
+- **Auto-populate** - Claim IDs automatically filled when submitting test claims

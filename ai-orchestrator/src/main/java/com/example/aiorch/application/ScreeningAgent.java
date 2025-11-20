@@ -28,7 +28,7 @@ public class ScreeningAgent extends Agent {
     public Effect<ScreeningResult> screenClaim(DentalClaim claim) {
         return effects()
             .systemMessage(SYSTEM_PROMPT)
-            .memory(MemoryProvider.none())
+//            .memory(MemoryProvider.none())
             .userMessage("Dental claim:\n\n" + JsonSupport.encodeToString(claim))
             .responseAs(ScreeningResult.class)
             .onFailure(throwable -> {
