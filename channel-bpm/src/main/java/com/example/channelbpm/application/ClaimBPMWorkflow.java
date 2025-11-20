@@ -37,6 +37,7 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
   public WorkflowSettings settings() {
     return WorkflowSettings.builder()
       .defaultStepTimeout(Duration.of(5, MINUTES))
+      .defaultStepRecovery(maxRetries(5).failoverTo(ClaimBPMWorkflow::failed))
       .build();
   }
 
@@ -48,6 +49,14 @@ public class ClaimBPMWorkflow extends Workflow<ClaimBPMState> {
 
     return stepEffects()
       .thenTransitionTo(ClaimBPMWorkflow::waitForCompletionStep);
+  }
+
+  @StepName("failed")
+  private StepEffect failed() {
+
+    logger.info("Claim {} failed", currentState().claimId());
+
+    return stepEffects().thenEnd();
   }
 
   @StepName("wait-for-completion")
