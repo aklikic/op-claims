@@ -224,13 +224,13 @@ The VettingAgent has explicit rules to flag procedures D4341+D4342 when exceedin
 
 #### HITL Resolution
 
-To resolve the HITL claim, submit feedback confirming pre-authorization: `Claim is eligible`
+To resolve the HITL claim, submit feedback confirming pre-authorization: `Verified with provider - pre-authorization is not required for these specific procedures under the patient's current benefit plan. Claim can proceed to adjudication.`
 
 ```bash
 curl -X POST http://localhost:9001/bpm/claims/{claimId}/hitl-feedback \
   -H "Content-Type: application/json" \
   -d '{
-    "feedback": "Claim is eligible"
+    "feedback": "Verified with provider - pre-authorization is not required for these specific procedures under the patient's current benefit plan. Claim can proceed to adjudication."
   }'
 ```
 

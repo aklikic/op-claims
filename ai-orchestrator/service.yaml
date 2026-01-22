@@ -1,0 +1,12 @@
+name: ai-orchestrator
+service:
+  env:
+    - name: GOOGLE_AI_GEMINI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secret
+          key: GOOGLE_AI_GEMINI_API_KEY
+  image:  aklikic/ai-orchestrator:1.0-SNAPSHOT-20260120123547
+  resources:
+    runtime:
+      mode: embedded

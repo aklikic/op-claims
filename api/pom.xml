@@ -10,5 +10,9 @@
     </parent>
 
     <artifactId>api</artifactId>
+    <properties>
+        <non-akka-service>true</non-akka-service>
+    </properties>
+
 
 </project>

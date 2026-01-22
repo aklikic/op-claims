@@ -11,11 +11,6 @@
 
     <artifactId>channel-bpm</artifactId>
 
-    <properties>
-        <skip.docker>false</skip.docker>
-        <docker.image>kcr.us-east-1.kalix.io/lightbend-eng/op-claims/channel-bpm</docker.image>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.example</groupId>

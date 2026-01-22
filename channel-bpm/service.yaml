@@ -1,0 +1,6 @@
+name: channel-bpm
+service:
+  image:  aklikic/channel-bpm:1.0-SNAPSHOT-20260120102354
+  resources:
+    runtime:
+      mode: embedded

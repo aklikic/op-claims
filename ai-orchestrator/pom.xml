@@ -11,10 +11,6 @@
 
     <artifactId>ai-orchestrator</artifactId>
 
-    <properties>
-        <skip.docker>false</skip.docker>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.example</groupId>
